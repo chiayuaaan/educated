@@ -1,0 +1,96 @@
+# Educated?
+
+An interactive illustrated learning prototype. The landing page is now a cinematic introduction through four historical moments; the People world lives on its own route and leads into an object-rich Marie Curie laboratory with an optional educational AI conversation.
+
+## Run in Visual Studio Code
+
+1. Open this folder in Visual Studio Code.
+2. Install the current Node.js LTS release. npm is included with Node.js.
+3. Run:
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000).
+
+The chat works in a labelled scripted demo without an API key. Trump's immersive conversation room is at `/people/donald-trump`; click him in the Politics room to enter.
+
+For the exact VS Code activation steps, character rules, expressions and troubleshooting, see [docs/OPENAI_SETUP.md](docs/OPENAI_SETUP.md).
+
+## Add the OpenAI API
+
+Copy `.env.example` to `.env.local` and add the key locally:
+
+```bash
+OPENAI_API_KEY=your_key_here
+OPENAI_MODEL=gpt-5-mini
+```
+
+Restart the development server. The key is read only by server API routes (`app/api/chat/route.ts` and `app/api/discussion/route.ts`) and must never be placed in a component, browser script or committed file.
+
+## Useful commands
+
+```bash
+npm run dev         # local development
+npm run typecheck   # strict TypeScript check
+npm test            # fast unit tests
+npm run test:e2e    # browser interaction tests
+npm run build       # production build
+npm start           # serve the production build
+```
+
+## Architecture
+
+- `app/` — routes, global styles and the server-only chat endpoint.
+- `components/` — cinematic intro, immersive People rooms, shared navigation and individual profile experiences.
+- `content/` — verified editorial data kept separate from presentation code.
+- `lib/` — request validation and server-side persona policy.
+- `public/illustrations/` — transparent, web-ready character scenes and interactive object artwork.
+- `tests/` — content/schema tests and essential browser flow tests.
+
+The landing road uses generated editorial artwork plus GSAP ScrollTrigger to move historical moments toward and past the viewer. `/people` is a separate immersive route: desktop scrolling moves horizontally through one full-screen room at a time, while mobile and reduced-motion users receive a stable vertical version.
+
+## Implemented interactions
+
+- **Group discussion** on `/people`: categorized circular portraits for all 12 guests, a 2–4 guest limit, five suggested themes and checked custom questions. Enter a separate first-person roundtable, drag to look around, share thoughts, invite a randomly selected voice, and replay the tab-local history. Existing OpenAI configuration is reused; without a key, clearly labelled prepared interpretations are available. See [discussion notes, safety boundaries and illustration provenance](docs/DISCUSSIONS.md).
+- Scroll-driven road depth with Newton, Curie, the Moon landing and Iwo Jima rendered as polished illustrated scenes.
+- A single end-of-road action that opens the separate People world.
+- Full-body conversation scenes for leaders, scientists, thinkers and artists, with names revealed only on hover or focus.
+- Horizontal desktop room travel and a vertical mobile fallback with layered foreground, mid-ground and background depth.
+- Character hotspots only in the group rooms; contextual objects are reserved for individual profiles.
+- A researched Marie Curie route and quiet “being prepared” responses for unfinished profiles.
+- Illustrated Marie Curie profile with three detailed, inspectable objects.
+- Object-specific prompts into the chat.
+- Mock or live server-side educational conversation.
+- Transparent readable navigation, responsive layouts and reduced-motion mode. **Time & place** now opens the globe and historical discovery flow.
+- `/discover` — rotate Earth, select a continent and then a country, or stay Worldwide. Search and an alphabetical continent-grouped country index provide direct navigation. The dual-handle year range filters the map's eight moments immediately. Discover opens a matching timeline at `/discover/results`, with topic filters, year jumps and a compact index. Two interactive field studies cover Gutenberg's printing workshop and Apollo 11; the other markers offer short source-linked entries or connect to existing Curie/artwork rooms. See [discovery notes and sources](docs/DISCOVERY.md).
+- `/artwork` — a cylindrical cover-flow gallery of eight museum works. Scroll, drag, swipe, use the keyboard, or select a dot to rotate the collection. The focused artwork stays frontal; neighbours follow a circular arc in real perspective. Titles and metadata reveal row by row. A side work first moves into focus, then opens on the next click. Paintings use an ornate image-based gilded frame; both sculptures use separate transparent cutouts.
+- `/artwork/[slug]` — a three-column artwork room: contextual notes on the left, the original artwork in the centre, and an iMessage-like conversation on the right. History scrolls independently while the composer stays visible. Conversations are retained in this browser tab per artwork and can be cleared with the reset control. The inspect view supports zooming and dragging. Shared-artwork transitions carry the selected work into and out of the gallery; reduced-motion users receive immediate navigation.
+- The same server-only OpenAI configuration powers both artwork and People conversations; without a key, the artwork guide uses explicitly labelled prepared notes. The API key is never stored with the local conversation history.
+
+## Editing content
+
+Add or update factual profile material in `content/people.ts`. Trump's conversation content and source notes live in `content/conversations.ts`, and separate persona rules live in `lib/personas.ts`. His first version uses a historical viewpoint of 20 January 2017. Each future person needs their own checked source record and persona rules before live chat is enabled.
+
+Artwork editorial content lives in `content/artworks.ts`; museum metadata, source URLs and image dimensions are in `content/artwork-assets.json`. Original painting compositions are retained, not redrawn. See [artwork image credits](docs/ARTWORK_SOURCES.md) and [display-asset edits](docs/ARTWORK_IMAGE_EDITS.md). To re-download the same original open-access assets, run `node scripts/fetch-artwork.mjs` (requires network access); this does not overwrite the separate display derivatives. The guide rules and topic-aware demo replies live in `lib/artwork-guide.ts`. Cylinder geometry is isolated in `lib/artwork-carousel.ts`; shared navigation lives in `components/ArtworkNavigation.tsx`.
+
+## Security and historical responsibility
+
+- API secrets stay on the server and `.env*` files are ignored.
+- Zod limits the shape, length and history of chat requests.
+- The route applies a small in-memory rate limit suitable for the prototype.
+- The UI clearly labels generated dialogue as an educational simulation.
+- Persona instructions prohibit fabricated quotes and require uncertainty.
+- Production deployment should replace the in-memory limiter with a durable provider and add logging, moderation and abuse monitoring.
+- Extremist figures should never be released as unrestricted entertainment personas. Their experiences require contextual framing, source-backed answers and anti-glorification safeguards.
+- Allah is not represented as a character or chat persona. The Religions and Ideas area uses places, texts, practices and neutral scholarship.
+
+## Suggested next phases
+
+1. Add individual profile cutouts for the remaining people while keeping the established textured illustration system.
+2. Add source-backed content for events and expand the artwork collection.
+3. Introduce retrieval over curated biographies before adding more live personas.
+4. Add quizzes, saved field notes, language controls and text-to-speech.
+5. Add production rate limiting, moderation, analytics and accessibility user testing.

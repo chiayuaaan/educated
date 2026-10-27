@@ -1,0 +1,25 @@
+# Upload only application source and build inputs. In particular, never upload
+# .env.local, local account state, browser-test captures, caches or node_modules.
+/*
+!app
+!components
+!content
+!lib
+!public
+!package.json
+!package-lock.json
+!next.config.ts
+!next-env.d.ts
+!tsconfig.json
+!vercel.json
+!.vercelignore
+
+# Also protect against secrets or caches accidentally placed in allowed folders.
+**/.env
+**/.env.*
+**/.DS_Store
+**/*.log
+**/*.pem
+**/*.key
+**/node_modules
+**/.next
