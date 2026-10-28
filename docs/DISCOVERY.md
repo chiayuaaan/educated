@@ -7,13 +7,13 @@ Local routes:
 - `/discover/story/gutenberg-press`: three chapters, an interactive print schematic, original Bible photograph and source records.
 - `/discover/story/apollo-11`: mission chapters, an animated journey indicator, inspectable NASA photograph and source records.
 
-The eight markers are a bounded seed collection. Only Gutenberg and Apollo 11 have new complete stories. Curie and The Great Wave connect to their existing rooms; the remaining four have short source-linked timeline entries. No new chat endpoint, account, tracking or API key is required.
+The nine markers are a bounded seed collection. Gutenberg and Apollo 11 have complete field studies which also link to their new immersive Events scenes. The 1940 London marker opens the civilian shelter scene. Curie and The Great Wave connect to their existing rooms; the remaining four have short source-linked timeline entries. Browsing the map and field studies requires no account or API key. Events conversations have their own optional server-only API mode; see `EVENTS.md`.
 
 The period is 1–2026 CE in this version. Both handles are inclusive. Dates with uncertainty have an explicit approximate label: 1450 is a 15th-century anchor for Machu Picchu and 1831 represents Hokusai's c. 1830–33 range. Selecting an empty region does not substitute unrelated results; the empty state offers a wider journey. An Apollo marker identifies its Florida launch site, never the lunar landing site.
 
 ## Editing
 
-- `content/discovery.ts`: eight moments, type/colour, geographic anchor, short/expanded copy, source links and the two story chapter sets.
+- `content/discovery.ts`: nine moments, type/colour, geographic anchor, short/expanded copy, source links and the two story chapter sets.
 - `content/countries.json`: alphabetical navigation index of modern countries and territories.
 - `public/maps/world.json`: 242 vector country/territory features, including Antarctica; the dropdown excludes Antarctica as a country.
 - `lib/discovery.ts`: safe URL selections, bounded year normalization, filtering, marker deconfliction and fixed continent camera windows.
@@ -42,4 +42,4 @@ Projection: [D3 Geo](https://d3js.org/d3-geo/projection), ISC. The globe-to-map 
 - Curie and Newton: existing Educated? editorial illustrations. Curie record: [Nobel Prize](https://www.nobelprize.org/prizes/physics/1903/marie-curie/facts/); Newton record: [Royal Society](https://royalsociety.org/news/2012/the-fishy-blunder-that-nearly-prevented-newtons-masterpiece-from-being-published/).
 - The Great Wave: the unchanged, locally bundled Art Institute of Chicago CC0 asset. See `ARTWORK_SOURCES.md` for full museum attribution.
 
-The new map and historical photographs do not use image generation. Displayed source links stay attached to the entries; all dialogue remains in the existing separate learning rooms.
+The map and historical photographs do not use image generation. The 1940 London marker uses an explicitly illustrated editorial reconstruction from Events; see `EVENTS.md` for its prompt and sources. Displayed source links stay attached to the entries; all dialogue remains in separate learning rooms.

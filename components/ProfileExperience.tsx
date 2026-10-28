@@ -4,6 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { FormEvent, useRef, useState } from "react";
 import type { Person, RelatedObject } from "@/content/people";
+import { WorldNav } from "./WorldNav";
+import { TopicActivity } from "./RewardGate";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -85,12 +87,10 @@ export function ProfileExperience({ person }: { person: Person }) {
 
   return (
     <main className="profile-page">
-      <header className="profile-header">
+      <WorldNav inline current="people" />
+      <div className="profile-header profile-header--context">
         <Link href="/people" className="back-link">
           ← Back to the people rooms
-        </Link>
-        <Link href="/" className="wordmark">
-          Educated<span>?</span>
         </Link>
         <button
           className="profile-chat-shortcut"
@@ -98,7 +98,7 @@ export function ProfileExperience({ person }: { person: Person }) {
         >
           Talk with Marie <span>↗</span>
         </button>
-      </header>
+      </div>
 
       <section className="profile-hero" aria-labelledby="person-name">
         <div className="profile-wall-note profile-wall-note--one">
@@ -193,6 +193,7 @@ export function ProfileExperience({ person }: { person: Person }) {
 
       <section className="profile-story" aria-labelledby="story-title">
         <div>
+          <TopicActivity topicId="curie" />
           <p className="eyebrow">A life of measurement</p>
           <h2 id="story-title">The story behind the glow.</h2>
           <p>{person.biography}</p>

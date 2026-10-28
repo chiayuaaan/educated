@@ -8,6 +8,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { WorldNav } from "./WorldNav";
 import { RoomBackdrop, type RoomKind } from "./RoomBackdrop";
 import { GroupDiscussionPicker } from "./GroupDiscussionPicker";
+import { useLearning } from "./LearningProvider";
+import { rewardUnlocked } from "@/lib/learning";
 
 type Person = { name: string; href?: string };
 type Room = {
@@ -44,7 +46,7 @@ const rooms: Room[] = [
     people: [
       { name: "Marie Curie", href: "/people/marie-curie" },
       { name: "Albert Einstein" },
-      { name: "Isaac Newton" },
+      { name: "Isaac Newton", href: "/people/isaac-newton" },
     ],
   },
   {
@@ -71,13 +73,14 @@ const rooms: Room[] = [
   },
 ];
 
-export function PeopleWorld() {
+export function PeopleWorld({ openGroup = false }: { openGroup?: boolean }) {
+  const { state } = useLearning();
   const rootRef = useRef<HTMLElement>(null);
   const chapterRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeRoom, setActiveRoom] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
-  const [groupOpen, setGroupOpen] = useState(false);
+  const [groupOpen, setGroupOpen] = useState(openGroup);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -154,9 +157,6 @@ export function PeopleWorld() {
         Skip to people
       </a>
       <WorldNav current="people" />
-      <button className="people-group-entry" onClick={() => setGroupOpen(true)}>
-        <span aria-hidden="true">◎ ◎</span> Group discussion <span>↗</span>
-      </button>
       <section
         ref={chapterRef}
         id="people-rooms"
@@ -200,11 +200,30 @@ export function PeopleWorld() {
                   return person.href ? (
                     <Link
                       key={person.name}
-                      href={person.href}
+                      href={
+                        person.name === "Isaac Newton" &&
+                        !rewardUnlocked(state, "newton-study")
+                          ? "/collection?focus=newton-study"
+                          : person.href
+                      }
                       className={className}
-                      aria-label={`Meet ${person.name}`}
+                      aria-label={
+                        person.name === "Isaac Newton" &&
+                        !rewardUnlocked(state, "newton-study")
+                          ? "Unlock Isaac Newton’s study"
+                          : `Meet ${person.name}`
+                      }
                     >
-                      <span>{person.name}</span>
+                      <span>
+                        {person.name}
+                        {person.name === "Isaac Newton" &&
+                          !rewardUnlocked(state, "newton-study") && (
+                            <small className="people-unlock-label">
+                              {" "}
+                              · Unlock study ◇25
+                            </small>
+                          )}
+                      </span>
                     </Link>
                   ) : (
                     <button

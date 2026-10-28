@@ -15,9 +15,14 @@ import {
   type DiscussionConfig,
 } from "@/lib/discussion";
 import { DiscussionPortrait } from "./DiscussionPortrait";
+import Link from "next/link";
+import { useLearning } from "./LearningProvider";
+import { rewardUnlocked } from "@/lib/learning";
 import "@/app/people/discussion/discussion.css";
 
 export function GroupDiscussionPicker({ onClose }: { onClose: () => void }) {
+  const { state } = useLearning();
+  const newtonOpen = rewardUnlocked(state, "newton-study");
   const [members, setMembers] = useState<ParticipantId[]>([]);
   const [topicId, setTopicId] = useState<DiscussionConfig["topicId"]>("ideas");
   const [topic, setTopic] = useState<string>(discussionTopics[0].question);
@@ -41,6 +46,10 @@ export function GroupDiscussionPicker({ onClose }: { onClose: () => void }) {
   }, []);
   function toggle(id: ParticipantId) {
     if (busy || entering) return;
+    if (id === "isaac-newton" && !newtonOpen) {
+      setError("Unlock Newton’s study in your collection to invite him.");
+      return;
+    }
     setError("");
     if (members.includes(id))
       setMembers((current) => current.filter((value) => value !== id));
@@ -167,6 +176,14 @@ export function GroupDiscussionPicker({ onClose }: { onClose: () => void }) {
                 </button>
               ))}
             </div>
+            {!newtonOpen && (
+              <Link
+                className="learn-text-link"
+                href="/collection?focus=newton-study"
+              >
+                Unlock Newton’s study · Collection ↗
+              </Link>
+            )}
             <div className="discussion-roster__scroll">
               {discussionCategories
                 .filter(
@@ -192,7 +209,7 @@ export function GroupDiscussionPicker({ onClose }: { onClose: () => void }) {
                         .map((person) => (
                           <button
                             key={person.id}
-                            className={`discussion-person ${members.includes(person.id) ? "is-selected" : ""}`}
+                            className={`discussion-person ${members.includes(person.id) ? "is-selected" : ""} ${person.id === "isaac-newton" && !newtonOpen ? "is-locked" : ""}`}
                             aria-pressed={members.includes(person.id)}
                             aria-label={`Select ${person.name}${person.contextOnly ? ", critical historical context only" : ""}`}
                             onClick={() => toggle(person.id)}
@@ -208,9 +225,11 @@ export function GroupDiscussionPicker({ onClose }: { onClose: () => void }) {
                             </span>
                             <strong>{person.name}</strong>
                             <small>
-                              {person.contextOnly
-                                ? "Critical history seat"
-                                : person.field}
+                              {person.id === "isaac-newton" && !newtonOpen
+                                ? "Locked · Collection ◇25"
+                                : person.contextOnly
+                                  ? "Critical history seat"
+                                  : person.field}
                             </small>
                           </button>
                         ))}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { WorldNav } from "./WorldNav";
 import Image from "next/image";
 import {
   historicalMoments,
@@ -75,15 +76,13 @@ export function HistoryStory({
 
   return (
     <main className={`atlas-story ${apollo ? "is-apollo" : "is-print"}`}>
-      <header className="atlas-story__nav">
+      <WorldNav inline current="discover" />
+      <div className="atlas-story__nav atlas-story__nav--context">
         <Link href={`/discover/results?${query}#${moment.slug}`}>
           ← Your timeline
         </Link>
-        <Link className="world-nav__brand" href="/">
-          Educated<span>?</span>
-        </Link>
         <span>{apollo ? "02" : "01"} / FIELD STUDY</span>
-      </header>
+      </div>
       <div className="atlas-story__intro">
         <p className="atlas-eyebrow">
           {moment.kind} · {moment.place} · {moment.date}
@@ -364,6 +363,12 @@ export function HistoryStory({
         <Link href={`${other.href}?${query}`}>
           <span>{other.title}</span>
           <span>↗</span>
+        </Link>
+        <Link
+          className="atlas-back"
+          href={`/events/${apollo ? "apollo-11" : "gutenberg-workshop"}`}
+        >
+          Step inside this scene ↗
         </Link>
         <Link className="atlas-back" href={`/discover/results?${query}`}>
           ← Return to your timeline

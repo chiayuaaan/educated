@@ -48,7 +48,7 @@ describe("guest selector", () => {
       screen.getByRole("button", { name: "Select Isaac Newton" }),
     );
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Four guests is a full table",
+      "Unlock Newton’s study",
     );
     expect(
       screen.getByRole("button", { name: "Select Isaac Newton" }),

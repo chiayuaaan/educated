@@ -15,6 +15,21 @@ type Editorial = {
 
 const editorial: Editorial[] = [
   {
+    slug: "wheat-field-with-cypresses",
+    title: "Wheat Field with Cypresses",
+    kind: "Painting",
+    frame: "gold",
+    period: "Post-Impressionism",
+    summary: "A wheat field, tall cypresses and a sky full of movement.",
+    story:
+      "Van Gogh painted this landscape in 1889 at Saint-Rémy. The Met’s canvas was made outdoors, and its thickly applied paint brings the summer landscape to life. Later that year he produced studio versions of the composition.",
+    looking:
+      "Follow the horizontal sweep of wheat, then the dark vertical cypresses. Compare the curved marks in the sky with the rough, raised paint in the field. Different directions of brushwork give each part its own rhythm.",
+    interpretation:
+      "The contrast between grounded trees and a moving sky can suggest energy, balance or restlessness. These are possible readings of the composition, not evidence of a single hidden message or of the artist’s private state of mind.",
+    alt: "Van Gogh’s original 1889 oil painting of a golden wheat field, dark cypress trees and a blue sky with curling white clouds.",
+  },
+  {
     slug: "the-bedroom",
     title: "The Bedroom",
     kind: "Painting",

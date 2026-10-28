@@ -11,6 +11,7 @@ import {
 import type { ConversationPerson } from "@/content/conversations";
 import { emotionSchema, type Emotion } from "@/lib/chat-schema";
 import { RoomBackdrop } from "@/components/RoomBackdrop";
+import { WorldNav } from "./WorldNav";
 
 type Message = {
   role: "user" | "assistant";
@@ -203,12 +204,10 @@ export function ConversationExperience({
     <main
       className={`conversation-room ${introVisible ? "" : "conversation-room--focus"}`}
     >
-      <header className="conversation-room__nav">
+      <WorldNav current="people" />
+      <div className="conversation-room__nav conversation-room__nav--context">
         <Link href="/people" className="conversation-room__back">
           <span>←</span> People
-        </Link>
-        <Link href="/" className="wordmark">
-          Educated<span>?</span>
         </Link>
         <div className="conversation-room__tools">
           <button
@@ -229,7 +228,7 @@ export function ConversationExperience({
             Conversation <span aria-hidden="true">↗</span>
           </button>
         </div>
-      </header>
+      </div>
 
       <section
         className="conversation-room__stage"

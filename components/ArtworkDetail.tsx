@@ -6,8 +6,18 @@ import { artworks, type Artwork } from "@/content/artworks";
 import { ArtworkVisual } from "./ArtworkVisual";
 import { ArtworkConversation } from "./ArtworkConversation";
 import { ArtworkRouteLink } from "./ArtworkNavigation";
+import { TopicActivity } from "./RewardGate";
+import { WorldNav } from "./WorldNav";
+import { useLearning } from "./LearningProvider";
+import { rewardUnlocked } from "@/lib/learning";
+import { rewardForHref } from "@/content/learning";
 
 export function ArtworkDetail({ work }: { work: Artwork }) {
+  const { state } = useLearning();
+  const available = artworks.filter((a) => {
+    const r = rewardForHref(`/artwork/${a.slug}`);
+    return !r || rewardUnlocked(state, r.id);
+  });
   const [note, setNote] = useState<"story" | "looking">("story");
   const [zoomLevel, setZoomLevel] = useState(100);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -18,9 +28,12 @@ export function ArtworkDetail({ work }: { work: Artwork }) {
     startX: number;
     startY: number;
   } | null>(null);
-  const index = artworks.findIndex((item) => item.slug === work.slug);
-  const next = artworks[(index + 1) % artworks.length];
-  const previous = artworks[(index - 1 + artworks.length) % artworks.length];
+  const index = Math.max(
+    0,
+    available.findIndex((item) => item.slug === work.slug),
+  );
+  const next = available[(index + 1) % available.length];
+  const previous = available[(index - 1 + available.length) % available.length];
   function inspect() {
     setZoomLevel(100);
     setPan({ x: 0, y: 0 });
@@ -29,7 +42,8 @@ export function ArtworkDetail({ work }: { work: Artwork }) {
 
   return (
     <main className="art-detail">
-      <header className="art-detail__nav">
+      <WorldNav inline current="artwork" />
+      <div className="art-detail__nav art-detail__context">
         <ArtworkRouteLink
           href={`/artwork?work=${work.slug}`}
           work={work}
@@ -37,14 +51,12 @@ export function ArtworkDetail({ work }: { work: Artwork }) {
         >
           <span>←</span> Collection
         </ArtworkRouteLink>
-        <Link className="world-nav__brand" href="/" aria-label="Educated home">
-          Educated<span>?</span>
-        </Link>
+        <span>LOOK. QUESTION. DISCOVER.</span>
         <span className="art-detail__number">
           {String(index + 1).padStart(2, "0")} <i>/</i>{" "}
-          {String(artworks.length).padStart(2, "0")}
+          {String(available.length).padStart(2, "0")}
         </span>
-      </header>
+      </div>
       <div className="art-detail__layout" key={work.slug}>
         <aside className="art-notes" aria-label="About this artwork">
           <span className="art-notes__eyebrow">
@@ -89,6 +101,12 @@ export function ArtworkDetail({ work }: { work: Artwork }) {
           >
             Museum record <span>↗</span>
           </a>
+          {(work.slug === "the-great-wave" ||
+            work.slug === "wheat-field-with-cypresses") && (
+            <TopicActivity
+              topicId={work.slug === "the-great-wave" ? "wave" : "cypresses"}
+            />
+          )}
         </aside>
         <section className="art-object" aria-label={work.title}>
           <div className="art-object__topline">

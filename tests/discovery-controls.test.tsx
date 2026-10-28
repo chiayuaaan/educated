@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DiscoveryExperience } from "@/components/DiscoveryExperience";
+import { DiscoveryTimeline } from "@/components/DiscoveryTimeline";
 import { parseDiscovery } from "@/lib/discovery";
 import type { HistoricalMoment } from "@/content/discovery";
 
@@ -13,11 +14,36 @@ vi.mock("@/components/DiscoveryGlobe", () => ({
     </div>
   ),
 }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 describe("discovery controls", () => {
+  it("opens the WWII event scene with a scene-specific label instead of a person label", () => {
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    render(
+      <DiscoveryTimeline
+        selection={parseDiscovery({
+          start: "1939",
+          end: "1945",
+          continent: "Europe",
+        })}
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: /Step inside this scene/ }),
+    ).toHaveAttribute("href", "/events/life-in-the-blitz");
+    expect(screen.getByText("1 moment. Take your time with it.")).toBeVisible();
+  });
   it("filters both map markers and the resulting journey when the range changes", () => {
     render(<DiscoveryExperience initial={parseDiscovery({})} />);
-    expect(screen.getByTestId("map-markers").children).toHaveLength(8);
+    expect(screen.getByTestId("map-markers").children).toHaveLength(9);
     fireEvent.change(screen.getByLabelText("Slide ending year"), {
       target: { value: "1700" },
     });
@@ -55,7 +81,7 @@ describe("discovery controls", () => {
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
       "Worldwide",
     );
-    expect(screen.getByTestId("map-markers").children).toHaveLength(8);
+    expect(screen.getByTestId("map-markers").children).toHaveLength(9);
   });
   it("allows intermediate blank/year edits, commits on blur, and clamps crossed handles", () => {
     render(<DiscoveryExperience initial={parseDiscovery({})} />);

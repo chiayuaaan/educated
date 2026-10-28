@@ -1,5 +1,21 @@
 [
   {
+    "slug": "wheat-field-with-cypresses",
+    "museum": "met",
+    "objectId": 436535,
+    "museumTitle": "Wheat Field with Cypresses",
+    "artist": "Vincent van Gogh",
+    "date": "1889",
+    "medium": "Oil on canvas",
+    "image": "/artworks/wheat-field-with-cypresses.webp",
+    "width": 1400,
+    "height": 1114,
+    "source": "https://www.metmuseum.org/art/collection/search/436535",
+    "originalImage": "https://images.metmuseum.org/CRDImages/ep/original/DP-42549-001.jpg",
+    "credit": "The Metropolitan Museum of Art · Open Access · Purchase, The Annenberg Foundation Gift, 1993",
+    "rights": "Public domain / CC0"
+  },
+  {
     "slug": "the-bedroom",
     "museum": "aic",
     "objectId": 28560,

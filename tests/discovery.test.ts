@@ -21,13 +21,13 @@ import {
 } from "@/lib/discovery";
 
 describe("time and place discovery", () => {
-  it("ships eight attributed markers, exactly two complete stories, and every displayed asset", () => {
-    expect(historicalMoments).toHaveLength(8);
+  it("ships nine attributed markers, exactly two field studies, and every displayed asset", () => {
+    expect(historicalMoments).toHaveLength(9);
     expect(historicalMoments.filter((moment) => moment.fullStory)).toHaveLength(
       2,
     );
     expect(new Set(historicalMoments.map((moment) => moment.slug)).size).toBe(
-      8,
+      9,
     );
     for (const moment of historicalMoments) {
       expect(existsSync(join(process.cwd(), "public", moment.image))).toBe(
@@ -77,13 +77,18 @@ describe("time and place discovery", () => {
   });
   it("filters inclusively by time, continent, country and content type", () => {
     const whole = parseDiscovery({});
-    expect(filterMoments(whole)).toHaveLength(8);
+    expect(filterMoments(whole)).toHaveLength(9);
     expect(
       filterMoments({ ...whole, start: 1455, end: 1455 }).map(
         (moment) => moment.slug,
       ),
     ).toEqual(["gutenberg-press"]);
-    expect(filterMoments({ ...whole, continent: "Europe" })).toHaveLength(3);
+    expect(filterMoments({ ...whole, continent: "Europe" })).toHaveLength(4);
+    expect(
+      filterMoments(parseDiscovery({ start: "1939", end: "1945" })).map(
+        (moment) => moment.slug,
+      ),
+    ).toEqual(["life-in-the-blitz"]);
     expect(filterMoments(parseDiscovery({ country: "USA" }))).toHaveLength(2);
     expect(
       filterMoments(whole, "Artwork").map((moment) => moment.slug),
@@ -114,9 +119,10 @@ describe("time and place discovery", () => {
       "/discover/story/gutenberg-press?start=1455&end=1700",
     );
     expect(momentHref("hokusai-wave", germany)).toBe("/artwork/the-great-wave");
-    expect(momentHref("newton-principia", germany)).toContain(
-      "#newton-principia",
+    expect(momentHref("life-in-the-blitz", germany)).toBe(
+      "/events/life-in-the-blitz",
     );
+    expect(momentHref("newton-principia", germany)).toBe("/people/isaac-newton");
   });
   it("separates close pins while preserving the original anchors and data", () => {
     const points = [

@@ -28,7 +28,7 @@ OPENAI_API_KEY=your_key_here
 OPENAI_MODEL=gpt-5-mini
 ```
 
-Restart the development server. The key is read only by server API routes (`app/api/chat/route.ts` and `app/api/discussion/route.ts`) and must never be placed in a component, browser script or committed file.
+Restart the development server. The key is read only by server API routes (including `app/api/chat/route.ts`, `app/api/discussion/route.ts` and `app/api/events/route.ts`) and must never be placed in a component, browser script or committed file.
 
 ## Useful commands
 
@@ -54,6 +54,12 @@ The landing road uses generated editorial artwork plus GSAP ScrollTrigger to mov
 
 ## Implemented interactions
 
+- **Learning playground and rewards** at `/learn`: six topic trails with three-question quizzes, answer feedback, recall flashcards and one-time diamond rewards. `/collection` shows locked/unlocked badges, the people/event/artwork catalogue and confirmed 25-diamond unlocks for Newton’s study, the Principia publication mini-exhibit and Van Gogh’s original *Wheat Field with Cypresses*. Shared progress updates the relevant galleries, People, discussions, personality result and discovery links. `/field-notes` keeps explored trails, milestones and editable notes. The simplified navigation moves secondary features into the hamburger menu; mobile shows only hamburger and home-linked logo. Warm coral, yellow, lavender and peach styling. Progress is saved on this device, not an account or secure paid-content entitlement. See [learning design, reward rules, privacy and extension notes](docs/LEARNING.md).
+
+- **Notable-person personality match** at `/personality`, also accessible from People: 16 questions, an accessible progress bar, previous-answer editing and tab-local resume. A separate results page shows one of eight illustrated historical matches, three answer-based explanations, four two-sided percentage bars, related learning journeys and an optional shareable result link. Cobalt, lilac and yellow replace the usual green palette. This is an editorial learning-style reflection, not official MBTI or a psychological assessment. No API key is needed. See [personality quiz content, scoring and privacy](docs/PERSONALITY.md).
+
+- **Events** at `/events`: scrollable curved category gallery and zoom-in transitions into three complete first-person scenes: civilian WWII London, Apollo 11 and a Mainz printing workshop. Drag to look around, talk with a clearly fictional guide using in-scene speech bubbles, find three contextual objects and earn a notebook learning stamp. Optional conversation replay, source records, related journeys and device read-aloud are included. Uses the same server-only OpenAI setup, or explicitly labelled prepared notes without a key. See [Events setup, safety, sources and illustration prompts](docs/EVENTS.md).
+
 - **Group discussion** on `/people`: categorized circular portraits for all 12 guests, a 2–4 guest limit, five suggested themes and checked custom questions. Enter a separate first-person roundtable, drag to look around, share thoughts, invite a randomly selected voice, and replay the tab-local history. Existing OpenAI configuration is reused; without a key, clearly labelled prepared interpretations are available. See [discussion notes, safety boundaries and illustration provenance](docs/DISCUSSIONS.md).
 - Scroll-driven road depth with Newton, Curie, the Moon landing and Iwo Jima rendered as polished illustrated scenes.
 - A single end-of-road action that opens the separate People world.
@@ -65,7 +71,7 @@ The landing road uses generated editorial artwork plus GSAP ScrollTrigger to mov
 - Object-specific prompts into the chat.
 - Mock or live server-side educational conversation.
 - Transparent readable navigation, responsive layouts and reduced-motion mode. **Time & place** now opens the globe and historical discovery flow.
-- `/discover` — rotate Earth, select a continent and then a country, or stay Worldwide. Search and an alphabetical continent-grouped country index provide direct navigation. The dual-handle year range filters the map's eight moments immediately. Discover opens a matching timeline at `/discover/results`, with topic filters, year jumps and a compact index. Two interactive field studies cover Gutenberg's printing workshop and Apollo 11; the other markers offer short source-linked entries or connect to existing Curie/artwork rooms. See [discovery notes and sources](docs/DISCOVERY.md).
+- `/discover` — rotate Earth, select a continent and then a country, or stay Worldwide. Search and an alphabetical continent-grouped country index provide direct navigation. The dual-handle year range filters the map's nine moments immediately. Discover opens a matching timeline at `/discover/results`, with topic filters, year jumps and a compact index. Two interactive field studies cover Gutenberg's printing workshop and Apollo 11 and link into their immersive Events scenes. London 1940 opens the civilian shelter; other markers offer short source-linked entries or connect to existing Curie/artwork rooms. See [discovery notes and sources](docs/DISCOVERY.md).
 - `/artwork` — a cylindrical cover-flow gallery of eight museum works. Scroll, drag, swipe, use the keyboard, or select a dot to rotate the collection. The focused artwork stays frontal; neighbours follow a circular arc in real perspective. Titles and metadata reveal row by row. A side work first moves into focus, then opens on the next click. Paintings use an ornate image-based gilded frame; both sculptures use separate transparent cutouts.
 - `/artwork/[slug]` — a three-column artwork room: contextual notes on the left, the original artwork in the centre, and an iMessage-like conversation on the right. History scrolls independently while the composer stays visible. Conversations are retained in this browser tab per artwork and can be cleared with the reset control. The inspect view supports zooming and dragging. Shared-artwork transitions carry the selected work into and out of the gallery; reduced-motion users receive immediate navigation.
 - The same server-only OpenAI configuration powers both artwork and People conversations; without a key, the artwork guide uses explicitly labelled prepared notes. The API key is never stored with the local conversation history.
@@ -90,7 +96,7 @@ Artwork editorial content lives in `content/artworks.ts`; museum metadata, sourc
 ## Suggested next phases
 
 1. Add individual profile cutouts for the remaining people while keeping the established textured illustration system.
-2. Add source-backed content for events and expand the artwork collection.
+2. Expand the three source-backed event scenes and the artwork collection.
 3. Introduce retrieval over curated biographies before adding more live personas.
-4. Add quizzes, saved field notes, language controls and text-to-speech.
+4. Extend Events' quizzes, field notes and device read-aloud across the other areas; add language controls.
 5. Add production rate limiting, moderation, analytics and accessibility user testing.

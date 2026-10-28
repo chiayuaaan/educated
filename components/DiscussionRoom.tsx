@@ -18,8 +18,13 @@ import {
 import { DiscussionPortrait } from "./DiscussionPortrait";
 import { DiscussionTableScene, type TableLine } from "./DiscussionTableScene";
 import { GroupDiscussionPicker } from "./GroupDiscussionPicker";
+import { WorldNav } from "./WorldNav";
+import { RewardGate } from "./RewardGate";
+import { useLearning } from "./LearningProvider";
+import { rewardUnlocked } from "@/lib/learning";
 
 export function DiscussionRoom({ roomId }: { roomId: string | null }) {
+  const { state: learningState, ready: learningReady } = useLearning();
   const [config, setConfig] = useState<DiscussionConfig | null>(null);
   const [ready, setReady] = useState(false);
   const [lines, setLines] = useState<TableLine[]>([]);
@@ -149,6 +154,12 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
   }
   async function invite(thought = "") {
     if (!config || requestBusy.current) return;
+    if (
+      !learningReady ||
+      (config.members.includes("isaac-newton") &&
+        !rewardUnlocked(learningState, "newton-study"))
+    )
+      return;
     const issue = localScopeIssue(thought);
     if (issue) {
       setError(issue);
@@ -236,7 +247,15 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
     }
   }
   useEffect(() => {
-    if (!ready || !config || seeded.current) return;
+    if (
+      !ready ||
+      !config ||
+      !learningReady ||
+      seeded.current ||
+      (config.members.includes("isaac-newton") &&
+        !rewardUnlocked(learningState, "newton-study"))
+    )
+      return;
     const opening = setTimeout(() => {
       seeded.current = true;
       if (!savedLines.current.length) void invite();
@@ -244,7 +263,7 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
     return () => clearTimeout(opening);
     // One opening contribution per local session, not on every history change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, config]);
+  }, [ready, config, learningReady, learningState.purchases]);
   useEffect(() => {
     const node = transcript.current;
     if (journal) {
@@ -266,12 +285,14 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
   if (!ready)
     return (
       <main className="discussion-room discussion-room--empty">
+        <WorldNav current="people"/>
         <p className="discussion-eyebrow">FINDING YOUR SEAT…</p>
       </main>
     );
   if (!config)
     return (
       <main className="discussion-room discussion-room--empty">
+        <WorldNav current="people"/>
         <Link className="discussion-back" href="/people">
           ← People
         </Link>
@@ -291,14 +312,21 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
       </main>
     );
 
+  if (
+    config.members.includes("isaac-newton") &&
+    (!learningReady || !rewardUnlocked(learningState, "newton-study"))
+  )
+    return (
+      <RewardGate id="newton-study">
+        <span />
+      </RewardGate>
+    );
   return (
     <main className={`discussion-room ${journal ? "has-journal" : ""}`}>
-      <header className="discussion-room__nav">
+      <WorldNav current="people" />
+      <div className="discussion-room__nav discussion-room__nav--context">
         <Link href="/people" className="discussion-back">
           ← People
-        </Link>
-        <Link href="/" className="world-nav__brand">
-          Educated<span>?</span>
         </Link>
         <div>
           <button onClick={() => setPicker(true)}>
@@ -311,7 +339,7 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
             History <span>{lines.length}</span>
           </button>
         </div>
-      </header>
+      </div>
       <section className="discussion-room__topic" aria-label="Discussion topic">
         <span className="discussion-eyebrow">
           ONE TABLE. DIFFERENT PERSPECTIVES.

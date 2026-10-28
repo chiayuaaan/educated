@@ -8,9 +8,9 @@ import { getArtworkDemoReply } from "@/lib/artwork-guide";
 import sharp from "sharp";
 
 describe("open collection", () => {
-  it("ships all eight real museum assets with attribution and preserved dimensions", () => {
-    expect(artworks).toHaveLength(8);
-    expect(new Set(artworks.map((work) => work.slug)).size).toBe(8);
+  it("ships eight starter works and one unlockable real museum asset, with attribution and preserved dimensions", () => {
+    expect(artworks).toHaveLength(9);
+    expect(new Set(artworks.map((work) => work.slug)).size).toBe(9);
     for (const work of artworks) {
       expect(existsSync(join(process.cwd(), "public", work.image))).toBe(true);
       expect(work.rights).toContain("CC0");

@@ -84,6 +84,7 @@ export const historicalMoments: HistoricalMoment[] = [
   },
   {
     slug: "newton-principia",
+    href: "/people/isaac-newton",
     title: "The mathematics of motion",
     year: 1687,
     date: "1687",
@@ -169,6 +170,29 @@ export const historicalMoments: HistoricalMoment[] = [
       name: "National Park Service · The first flight",
       url: "https://www.nps.gov/wrbr/learn/historyculture/thefirstflight.htm",
     },
+  },
+  {
+    slug: "life-in-the-blitz",
+    title: "An ordinary evening in the Blitz",
+    year: 1940,
+    date: "Autumn 1940",
+    kind: "Event",
+    country: "GBR",
+    continent: "Europe",
+    place: "London, United Kingdom",
+    coordinates: [-0.12, 51.51],
+    summary: "Explore civilian shelter life with a fictional air-raid warden.",
+    detail:
+      "A source-informed illustrated scene introduces shelter routines, wireless information and rationing during the Blitz. Its guide is a fictional composite, not a witness or a survivor. This is one civilian perspective, not an account of the whole Second World War.",
+    image: "/events/blitz-room-v1.webp",
+    alt: "An illustrated civilian air-raid shelter, reconstructed for learning.",
+    imageCredit:
+      "Educated? · editorial reconstruction, not a period photograph",
+    source: {
+      name: "Imperial War Museums · Life on the Home Front",
+      url: "https://www.iwm.org.uk/file-download/download/public/13301",
+    },
+    href: "/events/life-in-the-blitz",
   },
   {
     slug: "apollo-11",

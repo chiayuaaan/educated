@@ -12,6 +12,11 @@ import {
 import { ArtworkVisual } from "./ArtworkVisual";
 import { ArtworkRouteLink, useArtworkNavigation } from "./ArtworkNavigation";
 import { WorldNav } from "./WorldNav";
+import Link from "next/link";
+import { useLearning } from "./LearningProvider";
+import { rewardUnlocked } from "@/lib/learning";
+import { rewardForHref } from "@/content/learning";
+import { RewardIcon } from "./LearningArt";
 
 type Filter = "All works" | "Paintings" | "Sculptures" | "Prints";
 const filters: Filter[] = ["All works", "Paintings", "Sculptures", "Prints"];
@@ -22,13 +27,17 @@ const kinds = {
 };
 
 export function ArtworkGallery({ initialSlug }: { initialSlug?: string }) {
+  const { state } = useLearning();
   const [filter, setFilter] = useState<Filter>("All works");
   const works = useMemo(
     () =>
       artworks.filter(
-        (work) => filter === "All works" || work.kind === kinds[filter],
+        (work) =>
+          (filter === "All works" || work.kind === kinds[filter]) &&
+          (!rewardForHref(`/artwork/${work.slug}`) ||
+            rewardUnlocked(state, rewardForHref(`/artwork/${work.slug}`)!.id)),
       ),
-    [filter],
+    [filter, state.purchases],
   );
   const initial = Math.max(
     0,
@@ -182,6 +191,19 @@ export function ArtworkGallery({ initialSlug }: { initialSlug?: string }) {
       className={`art-carousel ${moving ? "is-moving" : ""} ${dragging ? "is-dragging" : ""}`}
     >
       <WorldNav current="artwork" />
+      <Link
+        className="learn-bonus-entry"
+        href={
+          rewardUnlocked(state, "cypresses-painting")
+            ? "/artwork/wheat-field-with-cypresses"
+            : "/collection?focus=cypresses-painting"
+        }
+      >
+        <RewardIcon kind="key" />
+        {rewardUnlocked(state, "cypresses-painting")
+          ? "Your bonus Van Gogh is in the gallery"
+          : "A bonus Van Gogh awaits · Collection ↗"}
+      </Link>
       <h1 className="sr-only">The artwork collection</h1>
       <div className="art-carousel__filters" aria-label="Filter artworks">
         {filters.map((value) => (

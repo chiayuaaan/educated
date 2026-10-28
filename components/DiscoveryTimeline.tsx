@@ -69,7 +69,7 @@ export function DiscoveryTimeline({
         <div className="atlas-results__subtitle">
           <p>
             {all.length
-              ? `${kind ? `${moments.length} of ` : ""}${all.length} moments. Follow the years between them.`
+              ? `${kind ? `${moments.length} of ` : ""}${all.length} ${all.length === 1 ? "moment. Take your time with it." : "moments. Follow the years between them."}`
               : "This part of the collection is still growing."}
           </p>
           <span>YOUR JOURNEY / 01</span>
@@ -180,7 +180,11 @@ export function DiscoveryTimeline({
                           ? "Step into this story"
                           : moment.kind === "Artwork"
                             ? "Enter the artwork room"
-                            : "Meet Marie Curie"}
+                            : moment.href.startsWith("/events/")
+                              ? "Step inside this scene"
+                              : moment.href === "/people/isaac-newton"
+                                ? "Meet Isaac Newton"
+                                : "Meet Marie Curie"}
                         <span>↗</span>
                       </Link>
                     ) : (

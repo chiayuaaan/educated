@@ -2088,6 +2088,35 @@ a {
   opacity: 0.54;
   cursor: default;
 }
+.world-nav__links .world-nav__match {
+  border: 1px solid #c9b8e4;
+  background: #eee6fa;
+  color: #60467e;
+  border-radius: 5px;
+  text-shadow: none;
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+}
+.people-match-entry {
+  position: fixed;
+  top: 103px;
+  right: calc(3.8vw + 215px);
+  z-index: 530;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 43px;
+  padding: 10px 15px;
+  border: 1px solid #aa91c9;
+  border-radius: 6px;
+  background: #eee5fa;
+  color: #69498b;
+  text-decoration: none;
+  font: 600 11px var(--body);
+  transition: transform .2s;
+}
+.people-match-entry:hover { transform: translateY(-3px); }
+.people-match-entry > span { font-size: 18px; }
 .world-nav__notes {
   margin-left: 8px;
   border: 1px solid rgba(37, 35, 31, 0.4);
@@ -2606,6 +2635,15 @@ a {
   }
   .world-nav__notes {
     display: none !important;
+  }
+  .world-nav__links .world-nav__match { display: none; }
+  .people-match-entry {
+    top: auto;
+    bottom: 76px;
+    right: 18px;
+    min-height: 40px;
+    font-size: 10px;
+    padding: 9px 13px;
   }
   .intro-journey {
     height: 450vh;
