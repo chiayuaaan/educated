@@ -14,6 +14,8 @@ type Area =
   | "personality"
   | "learn"
   | "collection"
+  | "assistant"
+  | "for-you"
   | "notes";
 export function SiteMenu() {
   const [open, setOpen] = useState(false);
@@ -76,6 +78,18 @@ export function SiteMenu() {
             <nav aria-label="All experiences">
               {[
                 {
+                  href: "/for-you",
+                  title: "For you",
+                  sub: "Discoveries shaped by your curiosity",
+                  icon: "compass",
+                },
+                {
+                  href: "/assistant",
+                  title: "AI learning assistant",
+                  sub: "Ask a question. Find your next discovery.",
+                  icon: "spark",
+                },
+                {
                   href: "/people",
                   title: "People",
                   sub: "A meeting across time",
@@ -126,7 +140,7 @@ export function SiteMenu() {
                 {
                   href: "/field-notes",
                   title: "Field notes",
-                  sub: "Keep what you discover",
+                  sub: "AI notes studio & your notebook",
                   icon: "book",
                 },
               ].map((item, i) => (

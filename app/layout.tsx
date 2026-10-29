@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./learning.css";
 import { LearningProvider } from "@/components/LearningProvider";
+import { NotesProvider } from "@/components/NotesProvider";
+import { RecommendationsProvider } from "@/components/RecommendationsProvider";
+import "./notes.css";
 
 export const metadata: Metadata = {
   title: "Educated? — Wander into knowledge",
@@ -15,7 +18,11 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
-        <LearningProvider>{children}</LearningProvider>
+        <LearningProvider>
+          <RecommendationsProvider>
+            <NotesProvider>{children}</NotesProvider>
+          </RecommendationsProvider>
+        </LearningProvider>
       </body>
     </html>
   );

@@ -22,11 +22,18 @@ import { WorldNav } from "./WorldNav";
 import { RewardGate } from "./RewardGate";
 import { useLearning } from "./LearningProvider";
 import { rewardUnlocked } from "@/lib/learning";
+import { useNotesJournal } from "./NotesProvider";
+import { MakeNotesLink } from "./MakeNotesLink";
+import { useRecommendationVisits } from "./RecommendationsProvider";
 
 export function DiscussionRoom({ roomId }: { roomId: string | null }) {
   const { state: learningState, ready: learningReady } = useLearning();
   const [config, setConfig] = useState<DiscussionConfig | null>(null);
   const [ready, setReady] = useState(false);
+  useRecommendationVisits(
+    config?.members.map((id) => `person:${id}`) ?? [],
+    ready && !!config,
+  );
   const [lines, setLines] = useState<TableLine[]>([]);
   const [bubble, setBubble] = useState<TableLine | null>(null);
   const [message, setMessage] = useState("");
@@ -50,6 +57,23 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
   const input = useRef<HTMLTextAreaElement>(null);
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
+  );
+  const archiveForNotes = useNotesJournal(
+    {
+      id: `discussion:${roomId || "new"}`,
+      title: config?.topic.slice(0, 100) || "Group discussion",
+      category: "Discussion",
+      topicIds: config?.members.map((id) => `person:${id}`) || [],
+      messages: lines.slice(-40).map((line) => ({
+        role: line.speaker === "user" ? "user" : "assistant",
+        content: line.content,
+        speaker:
+          line.speaker === "user"
+            ? "You"
+            : `${getDiscussionParticipant(line.speaker)?.shortName || "Guest"} (simulation)`,
+      })),
+    },
+    ready && !!config,
   );
   useEffect(() => {
     if (roomId) {
@@ -285,14 +309,14 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
   if (!ready)
     return (
       <main className="discussion-room discussion-room--empty">
-        <WorldNav current="people"/>
+        <WorldNav current="people" />
         <p className="discussion-eyebrow">FINDING YOUR SEAT…</p>
       </main>
     );
   if (!config)
     return (
       <main className="discussion-room discussion-room--empty">
-        <WorldNav current="people"/>
+        <WorldNav current="people" />
         <Link className="discussion-back" href="/people">
           ← People
         </Link>
@@ -481,6 +505,10 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
               ×
             </button>
           </header>
+          <MakeNotesLink
+            threadId={`discussion:${roomId || "new"}`}
+            onPrepare={archiveForNotes}
+          />
           <div className="discussion-journal__scroll">
             {!lines.length && (
               <p className="discussion-journal__empty">

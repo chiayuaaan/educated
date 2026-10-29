@@ -12,6 +12,8 @@ import type { ConversationPerson } from "@/content/conversations";
 import { emotionSchema, type Emotion } from "@/lib/chat-schema";
 import { RoomBackdrop } from "@/components/RoomBackdrop";
 import { WorldNav } from "./WorldNav";
+import { useNotesJournal } from "./NotesProvider";
+import { MakeNotesLink } from "./MakeNotesLink";
 
 type Message = {
   role: "user" | "assistant";
@@ -58,6 +60,20 @@ export function ConversationExperience({
   const historyEndRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef<AbortController | null>(null);
   const pendingRef = useRef(false);
+  const archiveForNotes = useNotesJournal({
+    id: `person:${person.slug}`,
+    title: person.name,
+    category: "People",
+    topicIds: [`person:${person.slug}`],
+    messages: messages
+      .slice(-40)
+      .map(({ role, content }) => ({
+        role,
+        content,
+        speaker:
+          role === "user" ? "You" : `${person.shortName} (AI recreation)`,
+      })),
+  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -482,6 +498,10 @@ export function ConversationExperience({
               ×
             </button>
           </header>
+          <MakeNotesLink
+            threadId={`person:${person.slug}`}
+            onPrepare={archiveForNotes}
+          />
           <div className="conversation-history__messages">
             {messages.length === 0 && (
               <p className="conversation-history__empty">

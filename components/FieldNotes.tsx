@@ -17,6 +17,10 @@ export function FieldNotes() {
       <WorldNav inline current="notes" />
       <div className="learn-container">
         <LearningTabs active="notes" />
+        <Link className="ns-notebook-banner" href="/field-notes">
+          ▤ Notes studio{" "}
+          <span>Turn conversations into visual revision notes ↗</span>
+        </Link>
         <div className="learn-notes-heading">
           <RewardIcon kind="book" />
           <p className="learn-eyebrow">A NOTE TO YOUR FUTURE SELF</p>
@@ -122,6 +126,11 @@ export function FieldNotes() {
                     </>
                   )}
                   <footer>
+                    <Link
+                      href={`/field-notes?topic=${encodeURIComponent(topic.category === "People" ? `person:${topic.id === "curie" ? "marie-curie" : "isaac-newton"}` : topic.category === "Artwork" ? `artwork:${topic.id === "wave" ? "the-great-wave" : "wheat-field-with-cypresses"}` : topic.id === "principia" ? "study:principia" : "event:life-in-the-blitz")}`}
+                    >
+                      Make visual notes ↗
+                    </Link>
                     <Link href={topic.href}>Revisit ↗</Link>
                     <Link href={`/learn/${topic.id}`}>Quiz & cards ↗</Link>
                   </footer>

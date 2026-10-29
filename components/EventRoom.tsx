@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { HistoryEvent, EventClue } from "@/content/events";
 import { WorldNav } from "./WorldNav";
 import { TopicActivity } from "./RewardGate";
+import { useNotesJournal } from "./NotesProvider";
+import { MakeNotesLink } from "./MakeNotesLink";
 import {
   cleanEventProgress,
   eventBadge,
@@ -62,6 +64,23 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
       moved: boolean;
     } | null>(null);
   const key = `educated:event:${event.slug}:v1`;
+  const archiveForNotes = useNotesJournal(
+    {
+      id: `event:${event.slug}`,
+      title: event.title,
+      category: "Events",
+      topicIds: [`event:${event.slug}`],
+      messages: lines
+        .slice(-40)
+        .map(({ role, content }) => ({
+          role,
+          content,
+          speaker:
+            role === "user" ? "You" : `${event.npc.name} (fictional guide)`,
+        })),
+    },
+    ready,
+  );
   function show(line: Line) {
     if (hide.current) clearTimeout(hide.current);
     setInspect(null);
@@ -592,7 +611,7 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
           </article>
         )}
       </div>
-      <WorldNav current="events" light={event.slug==="apollo-11"} />
+      <WorldNav current="events" light={event.slug === "apollo-11"} />
       {event.slug === "life-in-the-blitz" && (
         <TopicActivity topicId="blitz" compact />
       )}
@@ -917,6 +936,10 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
             )}
             {tab === "Conversation" && (
               <section className="event-notebook__conversation">
+                <MakeNotesLink
+                  threadId={`event:${event.slug}`}
+                  onPrepare={archiveForNotes}
+                />
                 <p className="event-notebook__disclaimer">
                   A fictional composite guide, not authentic testimony. Device
                   read-aloud uses a standard browser voice.

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Artwork } from "@/content/artworks";
+import { useNotes, useNotesJournal } from "./NotesProvider";
+import { MakeNotesLink } from "./MakeNotesLink";
 
 type Message = { role: "user" | "assistant"; content: string; cited?: boolean };
 const questions = [
@@ -44,6 +46,23 @@ export function ArtworkConversation({ work }: { work: Artwork }) {
   const follow = useRef(true);
   const pending = pendingQuestion !== null;
   const storageKey = `educated:artwork-chat:${work.slug}:v1`;
+  const notes = useNotes();
+  const archiveForNotes = useNotesJournal(
+    {
+      id: `artwork:${work.slug}`,
+      title: work.title,
+      category: "Artwork",
+      topicIds: [`artwork:${work.slug}`],
+      messages: messages
+        .slice(-40)
+        .map(({ role, content }) => ({
+          role,
+          content,
+          speaker: role === "user" ? "You" : "Gallery guide",
+        })),
+    },
+    ready,
+  );
 
   useEffect(() => {
     setMessages(readHistory(storageKey));
@@ -154,6 +173,7 @@ export function ArtworkConversation({ work }: { work: Artwork }) {
           title="Clear this artwork’s conversation"
           onClick={() => {
             setMessages([]);
+            notes?.forgetThread(`artwork:${work.slug}`);
             setError("");
             follow.current = true;
             setFollowing(true);
@@ -162,6 +182,10 @@ export function ArtworkConversation({ work }: { work: Artwork }) {
           ↺
         </button>
       </header>
+      <MakeNotesLink
+        threadId={`artwork:${work.slug}`}
+        onPrepare={archiveForNotes}
+      />
       <div className="art-chat__history-wrap">
         <div
           ref={log}

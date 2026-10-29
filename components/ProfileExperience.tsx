@@ -6,6 +6,8 @@ import { FormEvent, useRef, useState } from "react";
 import type { Person, RelatedObject } from "@/content/people";
 import { WorldNav } from "./WorldNav";
 import { TopicActivity } from "./RewardGate";
+import { useNotesJournal } from "./NotesProvider";
+import { MakeNotesLink } from "./MakeNotesLink";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -42,6 +44,22 @@ export function ProfileExperience({ person }: { person: Person }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const archiveForNotes = useNotesJournal(
+    {
+      id: `person:${person.slug}`,
+      title: person.name,
+      category: "People",
+      topicIds: [`person:${person.slug}`],
+      messages: messages
+        .slice(-40)
+        .map(({ role, content }) => ({
+          role,
+          content,
+          speaker: role === "user" ? "You" : "Marie (AI recreation)",
+        })),
+    },
+    messages.some((m) => m.role === "user") && !loading,
+  );
 
   async function sendMessage(event: FormEvent) {
     event.preventDefault();
@@ -267,6 +285,10 @@ export function ProfileExperience({ person }: { person: Person }) {
               Not the real Marie Curie. Answers should be checked against the
               cited sources.
             </div>
+            <MakeNotesLink
+              threadId={`person:${person.slug}`}
+              onPrepare={archiveForNotes}
+            />
             <div className="chat-messages" aria-live="polite">
               {messages.map((message, index) => (
                 <div
