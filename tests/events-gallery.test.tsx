@@ -90,6 +90,20 @@ describe("event gallery presentation", () => {
       screen.getByRole("button", { name: "Open navigation menu" }),
     );
     const menu = screen.getByRole("dialog", { name: "Explore Educated" });
+    const experiences = within(menu).getByRole("navigation", {
+      name: "All experiences",
+    });
+    expect(within(experiences).getAllByRole("link")).toHaveLength(13);
+    expect(
+      within(experiences).getByRole("link", { name: "Historical role-play" }),
+    ).toHaveAttribute("href", "/roleplay");
+    expect(within(menu).getByRole("region", { name: "Explore" })).toBeVisible();
+    expect(
+      within(menu).getByRole("region", { name: "Learn & discuss" }),
+    ).toBeVisible();
+    expect(
+      within(menu).getByRole("region", { name: "Your space" }),
+    ).toBeVisible();
     expect(document.body.style.overflow).toBe("hidden");
     const allowed = fireEvent.wheel(
       within(menu).getByRole("link", { name: /Field notes/ }),
@@ -106,9 +120,9 @@ describe("event gallery presentation", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(500);
     });
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
-      "World War II",
-    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: /World War II/ }),
+    ).toHaveTextContent("World War II");
     expect(
       document.querySelector(".event-portal.is-active")!.getAttribute("style"),
     ).toBe(initialPortal);
@@ -143,9 +157,9 @@ describe("event gallery presentation", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(500);
     });
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
-      "World War II",
-    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: /World War II/ }),
+    ).toHaveTextContent("World War II");
     fireEvent.click(
       screen.getByRole("button", { name: "Close navigation menu" }),
     );

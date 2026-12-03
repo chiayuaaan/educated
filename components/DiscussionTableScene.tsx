@@ -7,6 +7,7 @@ import {
 } from "@/content/discussion";
 import { projectTablePoint, tableSeats } from "@/lib/discussion";
 import { DiscussionPortrait } from "./DiscussionPortrait";
+import { VoiceReply } from "./VoiceControls";
 
 export type TableLine = {
   id: string;
@@ -218,6 +219,7 @@ export function DiscussionTableScene({
   line,
   thinking,
   onDismiss,
+  onVoiceChange,
 }: {
   members: ParticipantId[];
   focus: FocusSeat;
@@ -226,6 +228,7 @@ export function DiscussionTableScene({
   line: TableLine | null;
   thinking: boolean;
   onDismiss: () => void;
+  onVoiceChange?: (playing: boolean) => void;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 1280, height: 800 });
@@ -670,6 +673,13 @@ export function DiscussionTableScene({
             </button>
           </header>
           <p>{line.content}</p>
+          <VoiceReply
+            text={line.content}
+            speaker={getDiscussionParticipant(line.speaker)!.name}
+            contextKey={line.id}
+            disabled={thinking}
+            onPlaybackChange={onVoiceChange}
+          />
           <footer>
             {line.mode === "demo"
               ? "Prepared interpretation"

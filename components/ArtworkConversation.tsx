@@ -6,6 +6,7 @@ import { useNotes, useNotesJournal } from "./NotesProvider";
 import { MakeNotesLink } from "./MakeNotesLink";
 import { AnswerEvidence } from "./AnswerEvidence";
 import { readPrefilledQuestion } from "@/lib/learning-links";
+import { VoiceInput, VoiceReply } from "./VoiceControls";
 
 type Message = {
   role: "user" | "assistant";
@@ -48,6 +49,7 @@ export function ArtworkConversation({ work }: { work: Artwork }) {
   const [mode, setMode] = useState<"demo" | "live" | null>(null);
   const [ready, setReady] = useState(false);
   const [following, setFollowing] = useState(true);
+  const [dictating, setDictating] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const log = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
@@ -100,7 +102,7 @@ export function ArtworkConversation({ work }: { work: Artwork }) {
   }, [messages, pendingQuestion]);
 
   async function ask(question: string) {
-    if (pending || !question.trim()) return;
+    if (pending || dictating || !question.trim()) return;
     const text = question.trim();
     setError("");
     setPendingQuestion(text);
@@ -254,6 +256,14 @@ export function ArtworkConversation({ work }: { work: Artwork }) {
                   Museum source ↗
                 </a>
               )}
+              {message.role === "assistant" && (
+                <VoiceReply
+                  text={message.content}
+                  speaker="Gallery guide"
+                  contextKey={`${work.slug}:${index}`}
+                  disabled={pending}
+                />
+              )}
             </div>
           ))}
           {pendingQuestion && (
@@ -354,12 +364,19 @@ export function ArtworkConversation({ work }: { work: Artwork }) {
             <button
               type="submit"
               aria-label="Send question"
-              disabled={!input.trim()}
+              disabled={!input.trim() || dictating}
             >
               ↑
             </button>
           )}
         </form>
+        <VoiceInput
+          value={input}
+          onChange={setInput}
+          contextKey={work.slug}
+          disabled={pending || !ready}
+          onActiveChange={setDictating}
+        />
         {error && (
           <p id="artwork-chat-error" className="art-chat__error" role="alert">
             {error}

@@ -123,6 +123,9 @@ describe("heritage exhibit flow", () => {
     await waitFor(() =>
       expect(view.container.querySelector("model-viewer")).not.toBeNull(),
     );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save view" })).toBeEnabled(),
+    );
     fireEvent(
       view.container.querySelector("model-viewer")!,
       new Event("error"),

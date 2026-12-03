@@ -16,11 +16,50 @@ type Area =
   | "collection"
   | "assistant"
   | "for-you"
+  | "roleplay"
   | "notes";
+
+const menuGroups = [
+  {
+    title: "Explore",
+    items: [
+      { href: "/people", title: "People", area: "people" },
+      { href: "/artwork", title: "Artwork", area: "artwork" },
+      { href: "/events", title: "Events", area: "events" },
+      { href: "/discover", title: "Time & place", area: "discover" },
+      { href: "/heritage", title: "AR heritage explorer", area: "heritage" },
+      { href: "/roleplay", title: "Historical role-play", area: "roleplay" },
+    ],
+  },
+  {
+    title: "Learn & discuss",
+    items: [
+      { href: "/assistant", title: "AI learning assistant", area: "assistant" },
+      {
+        href: "/people?group=1",
+        title: "Group discussion",
+        area: "discussion",
+      },
+      { href: "/learn", title: "Learning playground", area: "learn" },
+      { href: "/personality", title: "Find your match", area: "personality" },
+    ],
+  },
+  {
+    title: "Your space",
+    items: [
+      { href: "/for-you", title: "For you", area: "for-you" },
+      { href: "/field-notes", title: "Field notes", area: "notes" },
+      { href: "/collection", title: "Your collection", area: "collection" },
+    ],
+  },
+] as const;
+
 export function SiteMenu({
   onOpenChange,
+  current = "intro",
 }: {
   onOpenChange?: (open: boolean) => void;
+  current?: Area;
 } = {}) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null),
@@ -79,92 +118,30 @@ export function SiteMenu({
                 ×
               </button>
             </header>
-            <p className="learn-eyebrow">FOLLOW YOUR CURIOSITY</p>
             <nav aria-label="All experiences">
-              {[
-                {
-                  href: "/for-you",
-                  title: "For you",
-                  sub: "Discoveries shaped by your curiosity",
-                  icon: "compass",
-                },
-                {
-                  href: "/assistant",
-                  title: "AI learning assistant",
-                  sub: "Ask a question. Find your next discovery.",
-                  icon: "spark",
-                },
-                {
-                  href: "/people",
-                  title: "People",
-                  sub: "A meeting across time",
-                  icon: "eye",
-                },
-                {
-                  href: "/artwork",
-                  title: "Artwork",
-                  sub: "The original collection",
-                  icon: "star",
-                },
-                {
-                  href: "/events",
-                  title: "Events",
-                  sub: "Step into the story",
-                  icon: "book",
-                },
-                {
-                  href: "/discover",
-                  title: "Time & place",
-                  sub: "Explore the globe and timeline",
-                  icon: "compass",
-                },
-                {
-                  href: "/heritage",
-                  title: "AR heritage explorer",
-                  sub: "A museum object in your own space",
-                  icon: "eye",
-                },
-                {
-                  href: "/learn",
-                  title: "Learning playground",
-                  sub: "Quizzes, flashcards & diamonds",
-                  icon: "cards",
-                },
-                {
-                  href: "/collection",
-                  title: "Your collection",
-                  sub: "Badges & bonus discoveries",
-                  icon: "key",
-                },
-                {
-                  href: "/personality",
-                  title: "Find your match",
-                  sub: "A notable-person personality quiz",
-                  icon: "spark",
-                },
-                {
-                  href: "/people?group=1",
-                  title: "Group discussion",
-                  sub: "Bring 2–4 minds to the table",
-                  icon: "eye",
-                },
-                {
-                  href: "/field-notes",
-                  title: "Field notes",
-                  sub: "AI notes studio & your notebook",
-                  icon: "book",
-                },
-              ].map((item, i) => (
-                <Link href={item.href} onClick={close} key={item.href}>
-                  <span className={`site-menu__icon tone-${i % 3}`}>
-                    <RewardIcon kind={item.icon} />
-                  </span>
-                  <span>
-                    <strong>{item.title}</strong>
-                    <small>{item.sub}</small>
-                  </span>
-                  <span aria-hidden="true">↗</span>
-                </Link>
+              {menuGroups.map((group, index) => (
+                <section
+                  className="site-menu__group"
+                  aria-labelledby={`menu-group-${index}`}
+                  key={group.title}
+                >
+                  <h2 id={`menu-group-${index}`}>{group.title}</h2>
+                  <ul>
+                    {group.items.map((item) => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={close}
+                          aria-current={
+                            current === item.area ? "page" : undefined
+                          }
+                        >
+                          {item.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
             </nav>
             <footer>
@@ -199,7 +176,7 @@ export function WorldNav({
       className={`world-nav ${light ? "world-nav--light" : ""} ${inline ? "world-nav--inline" : ""}`}
     >
       <div className="world-nav__identity">
-        <SiteMenu onOpenChange={onMenuOpenChange} />
+        <SiteMenu current={current} onOpenChange={onMenuOpenChange} />
         <Link className="world-nav__brand" href="/" aria-label="Educated home">
           Educated<span>?</span>
         </Link>

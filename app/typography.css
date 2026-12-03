@@ -1,0 +1,175 @@
+/* Typography only. All existing page palettes, artwork and motion stay local. */
+:root {
+  --title-font:
+    "Iowan Old Style", Baskerville, "Palatino Linotype", Georgia, serif;
+  --display: var(--body);
+  --hand: var(--body);
+}
+
+/* Route sheets contain older font shorthands. These two explicit overrides keep
+   every page on the artwork collection's typefaces, regardless of route order. */
+body :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--title-font) !important;
+  font-weight: 400 !important;
+  font-style: normal;
+}
+body :is(h1, h2, h3, h4, h5, h6) :is(span, em, strong, b, a, button) {
+  font-family: inherit !important;
+  font-weight: inherit;
+  font-style: inherit;
+}
+body
+  :is(p, li, dt, dd, button, input, textarea, select, label, summary, small) {
+  font-family: var(--body) !important;
+}
+body :is(.as-shell, .fy-shell, .fy-privacy-dialog) {
+  --as-font: var(--body);
+  font-family: var(--body);
+}
+
+/* Navigation group names and source categories are labels, not display titles. */
+body .site-menu__group h2,
+body .ns-list-heading {
+  font-family: var(--body) !important;
+  font-weight: 500 !important;
+}
+
+/* Open up the old tightly packed display headings without enlarging them. */
+body .learn-shell :is(h1, h2, h3),
+body .match-shell :is(h1, h2, h3),
+body .profile-page :is(h1, h2, h3),
+body .conversation-intro h1 {
+  letter-spacing: -0.035em;
+  line-height: 1.14;
+  text-transform: none;
+  overflow-wrap: break-word;
+}
+body
+  :is(
+    .learn-hero,
+    .learn-collection-heading,
+    .learn-notes-heading,
+    .learn-activity-heading,
+    .match-intro,
+    .match-result-copy,
+    .match-empty,
+    .fy-hero,
+    .lp-path-hero
+  )
+  h1 {
+  font-size: clamp(34px, 3.8vw, 54px);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+body .learn-hero,
+body .learn-collection-heading,
+body .match-intro,
+body .match-result-hero {
+  align-items: center;
+}
+body
+  :is(.learn-hero, .learn-collection-heading, .match-intro, .match-result-hero)
+  > div {
+  min-width: 0;
+}
+body .learn-hero h1 {
+  max-width: 560px;
+}
+body .learn-hero__stats {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+body .match-intro__facts {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+body .match-question h1 {
+  font-size: clamp(25px, 2.5vw, 34px);
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+body .match-result-copy h2 {
+  line-height: 1.35;
+}
+body .match-section-heading h2 {
+  text-wrap: balance;
+}
+body .match-section-heading > div {
+  min-width: 0;
+}
+body .learn-unlock-dialog h2 {
+  line-height: 1.2;
+}
+
+/* Profile headings formerly relied on very heavy letters and short line boxes. */
+body .profile-intro h1 {
+  font-size: clamp(42px, 5vw, 68px);
+  line-height: 1.05;
+  max-width: 100%;
+}
+body :is(.object-lab__copy, .profile-story, .profile-sources) h2 {
+  font-size: clamp(30px, 3.5vw, 48px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+body .conversation-intro h1 {
+  font-size: clamp(34px, 3.7vw, 54px);
+}
+body .chat-panel header strong {
+  font-family: var(--title-font);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+body .intro-copy h1 {
+  font-size: clamp(36px, 4.7vw, 68px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-transform: none;
+  text-wrap: balance;
+}
+body .as-welcome h2 {
+  font-size: clamp(30px, 3vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+@media (max-width: 760px) {
+  body
+    :is(
+      .learn-hero,
+      .learn-collection-heading,
+      .learn-notes-heading,
+      .learn-activity-heading,
+      .match-intro,
+      .match-result-copy,
+      .match-empty,
+      .fy-hero,
+      .lp-path-hero
+    )
+    h1 {
+    font-size: clamp(30px, 8vw, 38px);
+    line-height: 1.15;
+  }
+  body .learn-hero {
+    gap: 24px;
+  }
+  body .match-intro {
+    row-gap: 30px;
+  }
+  body .match-section-heading {
+    align-items: start;
+    flex-wrap: wrap;
+    row-gap: 16px;
+  }
+  body .profile-intro h1 {
+    font-size: clamp(38px, 10vw, 48px);
+  }
+  body .conversation-intro h1 {
+    font-size: 34px;
+  }
+  body .intro-copy h1 {
+    font-size: clamp(32px, 7.5vw, 43px);
+  }
+}

@@ -8,6 +8,7 @@ import { useNotesJournal } from "./NotesProvider";
 import { MakeNotesLink } from "./MakeNotesLink";
 import { AnswerEvidence } from "./AnswerEvidence";
 import { readPrefilledQuestion } from "@/lib/learning-links";
+import { VoiceInput, VoiceReply } from "./VoiceControls";
 import {
   cleanEventProgress,
   eventBadge,
@@ -51,7 +52,8 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
       quizPassed: false,
     }),
     [ready, setReady] = useState(false),
-    [canSpeak, setCanSpeak] = useState(false);
+    [dictating, setDictating] = useState(false),
+    [voicePlaying, setVoicePlaying] = useState(false);
   const stage = useRef<HTMLDivElement>(null),
     notebook = useRef<HTMLDialogElement>(null),
     controller = useRef<AbortController | null>(null),
@@ -90,14 +92,18 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
     if (hide.current) clearTimeout(hide.current);
     setInspect(null);
     setBubble(line);
-    hide.current = setTimeout(
-      () => {
-        setBubble(null);
-        window.speechSynthesis?.cancel();
-      },
-      Math.max(18000, Math.min(35000, line.content.length * 70)),
-    );
   }
+  useEffect(() => {
+    if (hide.current) clearTimeout(hide.current);
+    if (!bubble || voicePlaying) return;
+    hide.current = setTimeout(
+      () => setBubble(null),
+      Math.max(18000, Math.min(35000, bubble.content.length * 70)),
+    );
+    return () => {
+      if (hide.current) clearTimeout(hide.current);
+    };
+  }, [bubble, voicePlaying]);
   const greeting: Line = {
     id: `greeting-${event.slug}`,
     role: "assistant",
@@ -119,7 +125,6 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
     };
     update();
     media.addEventListener("change", update);
-    setCanSpeak("speechSynthesis" in window);
     try {
       const stored = JSON.parse(sessionStorage.getItem(key) ?? "null");
       setProgress(cleanEventProgress(event, stored?.progress));
@@ -171,7 +176,6 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
       cancelAnimationFrame(frame.current);
       controller.current?.abort();
       connection.abort();
-      window.speechSynthesis?.cancel();
     };
     // Event routes remount this component when the scene changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -261,7 +265,7 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
   }
   async function send(text: string, clueId?: string) {
     const question = text.trim();
-    if (!question || locked.current) return;
+    if (!question || locked.current || dictating) return;
     setComposerOpen(true);
     setDraft(question);
     if (eventSafetyIssue(question)) {
@@ -353,13 +357,6 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
     lookAt(event.npc.x);
     show(line);
   }
-  function listen(text: string) {
-    if (!canSpeak) return;
-    window.speechSynthesis.cancel();
-    const voice = new SpeechSynthesisUtterance(text);
-    voice.rate = 0.95;
-    window.speechSynthesis.speak(voice);
-  }
   const selected = event.clues.find((c) => c.id === inspect),
     npcPoint = point(event.npc.x, event.npc.feet - event.npc.height + 9),
     notePoint = selected ? point(selected.x, selected.y) : null;
@@ -376,7 +373,6 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
         if (e.key === "Escape" && !journal) {
           setInspect(null);
           setBubble(null);
-          window.speechSynthesis?.cancel();
         }
       }}
     >
@@ -564,13 +560,19 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
                 aria-label="Dismiss guide reply"
                 onClick={() => {
                   setBubble(null);
-                  window.speechSynthesis?.cancel();
                 }}
               >
                 ×
               </button>
             </header>
             <p>{bubble.content}</p>
+            <VoiceReply
+              text={bubble.content}
+              speaker={event.npc.name}
+              contextKey={`${event.slug}:${bubble.id}`}
+              disabled={busy}
+              onPlaybackChange={setVoicePlaying}
+            />
             <AnswerEvidence
               kind={bubble.answerType}
               onOpenChange={(open) => {
@@ -587,12 +589,7 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
                 }))}
               reconstructed
             />
-            <footer>
-              Fictional guide · not a historical quotation
-              {canSpeak && (
-                <button onClick={() => listen(bubble.content)}>Listen ◖</button>
-              )}
-            </footer>
+            <footer>Fictional guide · not a historical quotation</footer>
           </article>
         )}
         {selected && notePoint && (
@@ -757,7 +754,7 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
             </button>
           ) : (
             <button
-              disabled={!draft.trim()}
+              disabled={!draft.trim() || dictating}
               aria-label="Ask the event guide"
               type="submit"
             >
@@ -765,6 +762,13 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
             </button>
           )}
         </form>
+        <VoiceInput
+          value={draft}
+          onChange={setDraft}
+          contextKey={event.slug}
+          disabled={busy || !composerOpen}
+          onActiveChange={setDictating}
+        />
         <div className="event-composer-foot">
           <span>
             {mode === "live"
@@ -890,6 +894,11 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
                     </a>
                   ))}
                   <h3>Follow your curiosity</h3>
+                  {event.slug === "life-in-the-blitz" && (
+                    <Link href="/roleplay/dunkirk">
+                      Step into a soldier’s story · Dunkirk, 1940 ↗
+                    </Link>
+                  )}
                   {event.related.map((item) => (
                     <Link key={item.href} href={item.href}>
                       {item.label} ↗

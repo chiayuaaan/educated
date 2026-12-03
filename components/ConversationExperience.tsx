@@ -17,6 +17,7 @@ import { MakeNotesLink } from "./MakeNotesLink";
 import { AnswerEvidence } from "./AnswerEvidence";
 import { normalizeAnswerType, type AnswerType } from "@/lib/evidence";
 import { readPrefilledQuestion } from "@/lib/learning-links";
+import { VoiceInput, VoiceReply } from "./VoiceControls";
 
 type Message = {
   role: "user" | "assistant";
@@ -64,6 +65,8 @@ export function ConversationExperience({
   const [reply, setReply] = useState<Reply | null>(null);
   const [shown, setShown] = useState(0);
   const [holdingBubble, setHoldingBubble] = useState(false);
+  const [voicePlaying, setVoicePlaying] = useState(false);
+  const [dictating, setDictating] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const historyEndRef = useRef<HTMLDivElement>(null);
@@ -124,18 +127,19 @@ export function ConversationExperience({
   }, [reply, phase]);
 
   useEffect(() => {
-    if (phase !== "reading" || !reply || holdingBubble) return;
+    if (phase !== "reading" || !reply || holdingBubble || voicePlaying) return;
     const timer = window.setTimeout(
       () => setPhase("idle"),
       Math.min(24_000, Math.max(9_000, reply.reply.length * 55)),
     );
     return () => window.clearTimeout(timer);
-  }, [phase, reply, holdingBubble]);
+  }, [phase, reply, holdingBubble, voicePlaying]);
 
   async function sendMessage(event?: FormEvent, question?: string) {
     event?.preventDefault();
     const message = (question ?? input).trim();
-    if (!message || message.length > 600 || pendingRef.current) return;
+    if (!message || message.length > 600 || pendingRef.current || dictating)
+      return;
     pendingRef.current = true;
     const controller = new AbortController();
     requestRef.current = controller;
@@ -221,9 +225,11 @@ export function ConversationExperience({
   const emotion: Emotion =
     phase === "waiting"
       ? "thinking"
-      : bubbleVisible
-        ? reply.emotion
-        : "neutral";
+      : voicePlaying
+        ? "speaking"
+        : bubbleVisible
+          ? reply.emotion
+          : "neutral";
   const activeSources = person.sources.filter((source) =>
     reply?.sourceIds.includes(source.id),
   );
@@ -350,6 +356,18 @@ export function ConversationExperience({
                 </button>
               )}
             </div>
+            <VoiceReply
+              text={reply.reply}
+              speaker={person.name}
+              contextKey={person.slug}
+              onPlaybackChange={(playing) => {
+                setVoicePlaying(playing);
+                if (playing) {
+                  setShown(reply.reply.length);
+                  setPhase("reading");
+                }
+              }}
+            />
             <AnswerEvidence
               kind={reply.answerType}
               onOpenChange={setHoldingBubble}
@@ -458,13 +476,20 @@ export function ConversationExperience({
             <button
               className="conversation-send"
               type="submit"
-              disabled={!input.trim()}
+              disabled={!input.trim() || dictating}
               aria-label="Send question"
             >
               ↑
             </button>
           )}
         </form>
+        <VoiceInput
+          value={input}
+          onChange={setInput}
+          contextKey={person.slug}
+          disabled={phase === "waiting"}
+          onActiveChange={setDictating}
+        />
         <div className="conversation-composer__meta">
           <span className="conversation-mode" data-mode={mode}>
             {mode === "demo"

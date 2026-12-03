@@ -1,0 +1,477 @@
+/* The playable view is a stage: full scenery, foreground cast, bottom dialogue. */
+.rp-vn {
+  height: 100svh;
+  min-height: 540px;
+  overflow: clip;
+  display: block !important;
+  --rp-dialogue-height: 210px;
+}
+.rp-vn .rp-scene-visual {
+  position: absolute;
+}
+.rp-vn .rp-scene-shade {
+  background: linear-gradient(
+    #0e19196b,
+    transparent 24%,
+    transparent 65%,
+    #10181755
+  );
+}
+.rp-vn .rp-scene-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+}
+.rp-vn .rp-scene-place {
+  position: absolute;
+  top: 80px;
+  left: 0;
+  padding: 12px 4vw;
+  z-index: 4;
+  pointer-events: none;
+  max-width: 650px;
+}
+.rp-vn .rp-scene-place h1 {
+  font-size: clamp(21px, 2vw, 29px);
+  margin: 6px 0;
+}
+.rp-vn .rp-scene-place .rp-kicker {
+  font-size: 9px;
+}
+.rp-vn .rp-scene-place > span:last-child {
+  font-size: 10px;
+}
+.rp-vn .rp-observe-toggle {
+  z-index: 21;
+  top: 112px;
+  font-size: 10px;
+  background: #20302a33;
+}
+.rp-actor-stage {
+  position: absolute;
+  inset: 50px 0 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: clip;
+}
+.rp-actor {
+  position: absolute;
+  height: calc(100% + 40px);
+  max-height: 100%;
+  width: auto;
+  max-width: 70%;
+  object-fit: contain;
+  object-position: bottom center;
+  bottom: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  filter: brightness(0.9);
+  transition: filter 0.4s ease;
+  animation: rp-actor-arrive 0.5s ease both;
+}
+.rp-actor-stage--pair .rp-actor {
+  height: 96%;
+  max-width: 50%;
+}
+.rp-actor-stage--pair .rp-actor--0 {
+  left: 31%;
+}
+.rp-actor-stage--pair .rp-actor--1 {
+  left: 69%;
+}
+.rp-actor--speaking {
+  filter: brightness(1);
+  z-index: 1;
+}
+.rp-advance-zone {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: none;
+  cursor: pointer;
+  border-radius: 0;
+}
+.rp-advance-zone:disabled {
+  cursor: default;
+}
+.rp-advance-zone:focus-visible {
+  outline: 1px solid #ffffff80 !important;
+  outline-offset: -7px !important;
+}
+.rp-vn .rp-hotspots {
+  position: absolute;
+  top: 190px;
+  bottom: calc(var(--rp-dialogue-height) + 70px);
+  min-height: 0;
+  height: auto;
+  z-index: 5;
+}
+.rp-vn .rp-hotspots button {
+  background: #1c272066;
+}
+.rp-vn-dialogue {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 32px;
+  padding: 28px 7vw 16px;
+  background: linear-gradient(transparent, #101817b8 18%, #101817ce);
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.rp-vn-dialogue-inner {
+  max-width: 1420px;
+  margin: auto;
+  border-top: 1px solid #c2cab183;
+  padding: 17px 0 0;
+}
+.rp-vn-speaker {
+  display: inline-block;
+  margin: 0 0 10px;
+  font: 400 21px/1.2 var(--title-font) !important;
+  letter-spacing: -0.015em;
+  color: #f1f3eb;
+}
+.rp-vn-line {
+  font-size: calc(17px * var(--rp-text-scale));
+  line-height: 1.7;
+  letter-spacing: 0.005em;
+  margin: 0;
+  min-height: 3.5em;
+  max-height: 26svh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.rp-vn-dialogue-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-top: 10px;
+  min-height: 32px;
+}
+.rp-vn-dialogue-tools button {
+  pointer-events: auto;
+  border: 0;
+  background: none;
+  color: #dde3d7;
+  font: 400 10px/1.5 var(--body);
+  padding: 8px 0;
+  cursor: pointer;
+}
+.rp-vn-ask {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  border-bottom: 1px solid #b7c3af70 !important;
+}
+.rp-vn-next {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  text-align: right;
+}
+.rp-vn-next > span:last-child {
+  font-size: 24px;
+  line-height: 1;
+}
+.rp-vn-next:disabled {
+  cursor: default;
+}
+.rp-vn-memory {
+  font-size: 9px;
+  color: #bfcab8;
+}
+.rp-vn .rp-scene-footer {
+  position: absolute;
+  z-index: 7;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 7px 4vw;
+  height: 32px;
+  background: #141c1cde;
+  font-size: 8px;
+}
+.rp-vn .rp-scene-footer button {
+  font-size: 9px;
+  padding: 0;
+}
+.rp-vn-choices {
+  position: absolute;
+  z-index: 10;
+  inset: 150px 0 calc(var(--rp-dialogue-height) + 24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 25px;
+  background: radial-gradient(ellipse at center, #10181744, transparent 70%);
+}
+.rp-vn-choice-list {
+  width: min(620px, 70vw);
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 5px;
+}
+.rp-vn-choice-list h2 {
+  font-size: 17px;
+  letter-spacing: 0.03em;
+  text-align: center;
+  margin: 0 0 7px;
+  text-shadow: 0 1px 8px #000a;
+}
+.rp-vn-choice-list > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  text-align: left;
+  background: #edf0e8eb;
+  color: #26312b;
+  border: 1px solid #ffffffb0;
+  border-radius: 0;
+  padding: 14px 20px;
+  cursor: pointer;
+  font: 400 calc(14px * var(--rp-text-scale))/1.4 var(--body);
+  box-shadow: 0 4px 18px #121c1b1c;
+  transition:
+    background 0.18s,
+    transform 0.18s;
+}
+.rp-vn-choice-list > button:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+.rp-vn-choice-list > button:focus-visible {
+  outline-color: #f6f8f1 !important;
+  outline-offset: 3px !important;
+}
+.rp-vn-choice-list > button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.rp-vn-choice-list strong {
+  font-weight: 500;
+  display: block;
+}
+.rp-vn-choice-list small {
+  display: block;
+  color: #586457;
+  font-size: calc(10px * var(--rp-text-scale));
+  line-height: 1.6;
+  margin-top: 5px;
+}
+.rp-vn-choice-list > p {
+  text-align: center;
+  font-size: 9px;
+  margin: 4px 0 0;
+  color: #e1e7da;
+  text-shadow: 0 1px 5px #000b;
+}
+.rp-vn-choice-list .rp-vn-return {
+  align-self: center;
+  padding: 6px 10px;
+  background: #15251ccc;
+  color: #f1f4eb;
+  font-size: 10px;
+}
+.rp-vn.rp-transitioning :is(.rp-vn-dialogue, .rp-vn-choices) {
+  opacity: 0;
+}
+.rp-vn.rp-observing .rp-actor {
+  filter: brightness(1);
+}
+.rp-vn.rp-observing {
+  overflow: clip;
+}
+.rp-vn.rp-reduced .rp-actor {
+  animation: none;
+  transition: none;
+}
+@keyframes rp-actor-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-height: 650px) and (min-width: 701px) {
+  .rp-vn {
+    --rp-dialogue-height: 175px;
+    min-height: 0;
+  }
+  .rp-vn-dialogue {
+    padding-top: 14px;
+  }
+  .rp-vn-speaker {
+    margin-bottom: 6px;
+    font-size: 18px;
+  }
+  .rp-vn-line {
+    font-size: calc(14px * var(--rp-text-scale));
+  }
+  .rp-vn-choices {
+    top: 100px;
+  }
+  .rp-vn-choice-list {
+    gap: 8px;
+  }
+  .rp-vn-choice-list > button {
+    padding: 9px 16px;
+  }
+  .rp-vn .rp-scene-place {
+    top: 65px;
+  }
+}
+@media (max-width: 700px) {
+  .rp-vn {
+    min-height: 540px;
+    --rp-dialogue-height: 235px;
+  }
+  .rp-vn .rp-scene-header {
+    height: 98px;
+  }
+  .rp-vn .rp-scene-place {
+    top: 95px;
+    max-width: 78%;
+    padding: 6px 22px;
+  }
+  .rp-vn .rp-scene-place h1 {
+    font-size: 22px;
+  }
+  .rp-vn .rp-scene-place .rp-kicker {
+    font-size: 8px;
+  }
+  .rp-vn .rp-observe-toggle {
+    top: 167px;
+    right: 22px;
+    padding: 7px 11px;
+  }
+  .rp-actor-stage {
+    top: 145px;
+    bottom: -30px;
+  }
+  .rp-actor {
+    height: 95%;
+    max-width: 110%;
+    bottom: 0;
+  }
+  .rp-actor-stage--pair .rp-actor {
+    height: 95%;
+    max-width: none;
+  }
+  .rp-actor-stage--pair .rp-actor--0 {
+    left: 27%;
+  }
+  .rp-actor-stage--pair .rp-actor--1 {
+    left: 73%;
+  }
+  .rp-vn .rp-hotspots {
+    top: 205px;
+    bottom: calc(var(--rp-dialogue-height) + 80px);
+  }
+  .rp-vn .rp-hotspots small {
+    display: none;
+  }
+  .rp-vn-dialogue {
+    bottom: 34px;
+    padding: 25px 22px 12px;
+  }
+  .rp-vn-speaker {
+    font-size: 19px;
+    margin-bottom: 10px;
+  }
+  .rp-vn-line {
+    font-size: calc(14px * var(--rp-text-scale));
+    line-height: 1.7;
+    min-height: 4.8em;
+    max-height: 24svh;
+  }
+  .rp-vn-dialogue-tools {
+    gap: 10px;
+    margin-top: 7px;
+    min-height: 30px;
+  }
+  .rp-vn-dialogue-tools button {
+    font-size: 9px;
+  }
+  .rp-vn-ask {
+    gap: 10px;
+    max-width: 42%;
+    text-align: left;
+  }
+  .rp-vn-next {
+    gap: 9px;
+  }
+  .rp-vn-next > span:first-child {
+    max-width: 135px;
+  }
+  .rp-vn-memory {
+    display: none;
+  }
+  .rp-vn .rp-scene-footer {
+    height: 34px;
+    padding: 7px 22px;
+    flex-wrap: nowrap;
+    gap: 14px;
+  }
+  .rp-vn .rp-scene-footer > span:first-child {
+    display: none;
+  }
+  .rp-vn .rp-scene-footer > span:last-child {
+    width: auto;
+    margin-left: auto;
+    font-size: 7px;
+  }
+  .rp-vn .rp-ambient-caption {
+    display: none;
+  }
+  .rp-vn-choices {
+    top: 210px;
+    bottom: calc(var(--rp-dialogue-height) + 20px);
+    padding: 8px 18px;
+  }
+  .rp-vn-choice-list {
+    width: 100%;
+    padding: 7px 5px;
+    gap: 10px;
+  }
+  .rp-vn-choice-list h2 {
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+  .rp-vn-choice-list > button {
+    padding: 12px 14px;
+    font-size: calc(12px * var(--rp-text-scale));
+    gap: 12px;
+  }
+  .rp-vn-choice-list small {
+    font-size: calc(9px * var(--rp-text-scale));
+    line-height: 1.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-actor {
+    animation: none !important;
+    transition: none !important;
+  }
+  .rp-vn-choice-list > button:hover {
+    transform: none;
+  }
+}

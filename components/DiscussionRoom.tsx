@@ -27,6 +27,7 @@ import { MakeNotesLink } from "./MakeNotesLink";
 import { useRecommendationVisits } from "./RecommendationsProvider";
 import { DiscussionComparison } from "./DiscussionComparison";
 import { AnswerEvidence } from "./AnswerEvidence";
+import { VoiceInput } from "./VoiceControls";
 
 export function DiscussionRoom({ roomId }: { roomId: string | null }) {
   const { state: learningState, ready: learningReady } = useLearning();
@@ -40,6 +41,8 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
   const [bubble, setBubble] = useState<TableLine | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [dictating, setDictating] = useState(false);
+  const [voicePlaying, setVoicePlaying] = useState(false);
   const [error, setError] = useState("");
   const [mode, setMode] = useState<"demo" | "live" | null>(null);
   const [follow, setFollow] = useState(true);
@@ -173,13 +176,18 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
     setBubble(line);
     if (line.speaker !== "user")
       setFocus({ id: line.speaker, nonce: Date.now(), force });
+  }
+  useEffect(() => {
+    clearTimeout(bubbleTimer.current);
+    if (!bubble || voicePlaying) return;
     bubbleTimer.current = setTimeout(
       () => setBubble(null),
-      Math.max(15000, Math.min(30000, line.content.length * 65)),
+      Math.max(15000, Math.min(30000, bubble.content.length * 65)),
     );
-  }
+    return () => clearTimeout(bubbleTimer.current);
+  }, [bubble, voicePlaying]);
   async function invite(thought = "") {
-    if (!config || requestBusy.current) return;
+    if (!config || requestBusy.current || dictating) return;
     if (
       !learningReady ||
       (config.members.includes("isaac-newton") &&
@@ -388,6 +396,7 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
         line={bubble}
         thinking={busy}
         onDismiss={() => setBubble(null)}
+        onVoiceChange={setVoicePlaying}
       />
       <div className="discussion-guests" aria-label="Look toward a guest">
         {config.members.map((id) => {
@@ -463,12 +472,19 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
               className="discussion-send"
               type="submit"
               aria-label="Share your thought"
-              disabled={!message.trim()}
+              disabled={!message.trim() || dictating}
             >
               ↑
             </button>
           )}
         </form>
+        <VoiceInput
+          value={message}
+          onChange={setMessage}
+          contextKey={roomId ?? "group-new"}
+          disabled={busy}
+          onActiveChange={setDictating}
+        />
         <div className="discussion-composer__foot">
           <span>
             <i className={mode === "live" ? "is-live" : ""} />

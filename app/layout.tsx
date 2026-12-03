@@ -7,6 +7,9 @@ import { RecommendationsProvider } from "@/components/RecommendationsProvider";
 import "./notes.css";
 import "./learning-upgrades.css";
 import "./alignment.css";
+import "./voice.css";
+import "./editorial.css";
+import "./typography.css";
 import { PracticeProvider } from "@/components/PracticeProvider";
 
 export const metadata: Metadata = {

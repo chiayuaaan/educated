@@ -28,6 +28,7 @@ import { useLearning } from "./LearningProvider";
 import { useNotes, useNotesJournal } from "./NotesProvider";
 import { RewardIcon } from "./LearningArt";
 import { DiscussionPortrait } from "./DiscussionPortrait";
+import { VoiceInput, VoiceReply } from "./VoiceControls";
 
 function Mark({ small = false }: { small?: boolean }) {
   return (
@@ -147,6 +148,7 @@ export function LearningAssistant() {
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [mode, setMode] = useState<"demo" | "live" | null>(null);
   const [draft, setDraft] = useState("");
+  const [dictating, setDictating] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -314,6 +316,7 @@ export function LearningAssistant() {
     const message = (question || draft).trim();
     if (
       !ready ||
+      dictating ||
       !activeRef.current ||
       locked.current ||
       !message ||
@@ -755,6 +758,12 @@ export function LearningAssistant() {
                         </span>
                       </div>
                       <ReplyText text={message.content} />
+                      <VoiceReply
+                        text={message.content}
+                        speaker="Learning assistant"
+                        contextKey={`${active?.id}:${message.id}`}
+                        disabled={Boolean(pending)}
+                      />
                       {!!message.answer?.suggestions.length && (
                         <section
                           className="as-explorations"
@@ -929,13 +938,21 @@ export function LearningAssistant() {
                     type="submit"
                     className="as-send"
                     aria-label="Send to learning assistant"
-                    disabled={!ready || !draft.trim()}
+                    disabled={!ready || !draft.trim() || dictating}
                   >
                     ↑
                   </button>
                 )}
               </div>
             </form>
+            <VoiceInput
+              value={draft}
+              onChange={setDraft}
+              maxLength={1000}
+              contextKey={active?.id ?? "assistant-new"}
+              disabled={!ready || Boolean(pending)}
+              onActiveChange={setDictating}
+            />
             <p className="as-footer-note">
               {mode === "demo"
                 ? "Prepared preview. Connect OpenAI on the server for flexible, collection-based answers."

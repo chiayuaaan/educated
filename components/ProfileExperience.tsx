@@ -10,6 +10,7 @@ import { useNotesJournal } from "./NotesProvider";
 import { MakeNotesLink } from "./MakeNotesLink";
 import { AnswerEvidence } from "./AnswerEvidence";
 import { readPrefilledQuestion } from "@/lib/learning-links";
+import { VoiceInput, VoiceReply } from "./VoiceControls";
 
 type Message = {
   role: "user" | "assistant";
@@ -50,6 +51,7 @@ export function ProfileExperience({ person }: { person: Person }) {
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [dictating, setDictating] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const question = readPrefilledQuestion();
@@ -76,7 +78,7 @@ export function ProfileExperience({ person }: { person: Person }) {
   async function sendMessage(event: FormEvent) {
     event.preventDefault();
     const message = input.trim();
-    if (!message || loading) return;
+    if (!message || loading || dictating) return;
     const history = messages.slice(-8);
     setMessages((current) => [...current, { role: "user", content: message }]);
     setInput("");
@@ -324,6 +326,14 @@ export function ProfileExperience({ person }: { person: Person }) {
                       reconstructed
                     />
                   )}
+                  {message.role === "assistant" && (
+                    <VoiceReply
+                      text={message.content}
+                      speaker={person.name}
+                      contextKey={`${person.slug}:${index}`}
+                      disabled={loading}
+                    />
+                  )}
                 </div>
               ))}
               {loading && (
@@ -365,12 +375,19 @@ export function ProfileExperience({ person }: { person: Person }) {
               />
               <button
                 type="submit"
-                disabled={!input.trim() || loading}
+                disabled={!input.trim() || loading || dictating}
                 aria-label="Send question"
               >
                 ↑
               </button>
             </form>
+            <VoiceInput
+              value={input}
+              onChange={setInput}
+              contextKey={person.slug}
+              disabled={loading}
+              onActiveChange={setDictating}
+            />
           </section>
         </div>
       )}

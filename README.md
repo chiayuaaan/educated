@@ -30,6 +30,10 @@ OPENAI_MODEL=gpt-5-mini
 
 Restart the development server. The key is read only by server API routes (including `app/api/chat/route.ts`, `app/api/discussion/route.ts` and `app/api/events/route.ts`) and must never be placed in a component, browser script or committed file.
 
+## Voice interaction
+
+Conversation pages include **Hold to talk** for an editable draft, then **Listen**, **Replay**, captions and playback speeds from 0.75× to 1.5× on replies. This uses browser/device speech and needs no additional API key. Every voice is clearly labelled as a synthetic AI recreation. On iPhone, try Safari on the published HTTPS site and allow microphone/speech access; unsupported browsers keep typing available. See [voice controls, device support and privacy](docs/VOICE.md).
+
 ## Useful commands
 
 ```bash
@@ -104,5 +108,5 @@ Artwork editorial content lives in `content/artworks.ts`; museum metadata, sourc
 1. Add individual profile cutouts for the remaining people while keeping the established textured illustration system.
 2. Expand the three source-backed event scenes and the artwork collection.
 3. Introduce retrieval over curated biographies before adding more live personas.
-4. Extend Events' quizzes, field notes and device read-aloud across the other areas; add language controls.
+4. Expand device-tested voice language coverage and, if needed, add a server-based audio option.
 5. Add production rate limiting, moderation, analytics and accessibility user testing.
