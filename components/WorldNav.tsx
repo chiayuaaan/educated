@@ -17,12 +17,17 @@ type Area =
   | "assistant"
   | "for-you"
   | "notes";
-export function SiteMenu() {
+export function SiteMenu({
+  onOpenChange,
+}: {
+  onOpenChange?: (open: boolean) => void;
+} = {}) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null),
     trigger = useRef<HTMLButtonElement>(null);
   const { state, ready } = useLearning();
   useEffect(() => {
+    onOpenChange?.(open);
     if (!open) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -30,7 +35,7 @@ export function SiteMenu() {
     return () => {
       document.body.style.overflow = previous;
     };
-  }, [open]);
+  }, [open, onOpenChange]);
   function close() {
     dialog.current?.close?.();
     setOpen(false);
@@ -114,6 +119,12 @@ export function SiteMenu() {
                   icon: "compass",
                 },
                 {
+                  href: "/heritage",
+                  title: "AR heritage explorer",
+                  sub: "A museum object in your own space",
+                  icon: "eye",
+                },
+                {
                   href: "/learn",
                   title: "Learning playground",
                   sub: "Quizzes, flashcards & diamonds",
@@ -176,17 +187,19 @@ export function WorldNav({
   current = "intro",
   light = false,
   inline = false,
+  onMenuOpenChange,
 }: {
   current?: Area;
   light?: boolean;
   inline?: boolean;
+  onMenuOpenChange?: (open: boolean) => void;
 }) {
   return (
     <header
       className={`world-nav ${light ? "world-nav--light" : ""} ${inline ? "world-nav--inline" : ""}`}
     >
       <div className="world-nav__identity">
-        <SiteMenu />
+        <SiteMenu onOpenChange={onMenuOpenChange} />
         <Link className="world-nav__brand" href="/" aria-label="Educated home">
           Educated<span>?</span>
         </Link>

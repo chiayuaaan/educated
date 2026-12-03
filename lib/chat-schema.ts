@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getArtwork } from "@/content/artworks";
+import { answerTypeSchema } from "./evidence";
 
 export const chatRequestSchema = z.object({
   personSlug: z.enum(["marie-curie", "donald-trump"]),
@@ -35,6 +36,7 @@ export const emotionSchema = z.enum([
 export type Emotion = z.infer<typeof emotionSchema>;
 
 export const personaReplySchema = z.object({
+  answerType: answerTypeSchema.optional(),
   reply: z.string().trim().min(1).max(1_200),
   emotion: emotionSchema,
   sourceIds: z.array(z.string()).max(3),

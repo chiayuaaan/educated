@@ -7,6 +7,7 @@ import {
 } from "@/lib/chat-schema";
 import { getDemoReply, getPersona } from "@/lib/personas";
 import { getArtworkDemoReply, getArtworkGuide } from "@/lib/artwork-guide";
+import { evidenceInstructions, normalizeAnswerType } from "@/lib/evidence";
 
 export const runtime = "nodejs";
 
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest) {
     const response = await client.responses.create(
       {
         model: process.env.OPENAI_MODEL || "gpt-5-mini",
-        instructions: persona.instructions,
+        instructions: `${persona.instructions}\n${evidenceInstructions}`,
         input: [...history, { role: "user" as const, content: message }],
         store: false,
         max_output_tokens: 1_800,
@@ -111,6 +112,15 @@ export async function POST(request: NextRequest) {
             schema: {
               type: "object",
               properties: {
+                answerType: {
+                  type: "string",
+                  enum: [
+                    "documented",
+                    "interpretation",
+                    "limited",
+                    "conversation",
+                  ],
+                },
                 reply: { type: "string" },
                 emotion: {
                   type: "string",
@@ -124,7 +134,7 @@ export async function POST(request: NextRequest) {
                   },
                 },
               },
-              required: ["reply", "emotion", "sourceIds"],
+              required: ["reply", "emotion", "sourceIds", "answerType"],
               additionalProperties: false,
             },
           },
@@ -136,9 +146,13 @@ export async function POST(request: NextRequest) {
       throw new Error("Incomplete response");
     const result = personaReplySchema.parse(JSON.parse(response.output_text));
     const allowedIds = new Set(persona.sources.map((source) => source.id));
+    const sourceIds = result.sourceIds.filter((id) => allowedIds.has(id));
     return json({
       ...result,
-      sourceIds: result.sourceIds.filter((id) => allowedIds.has(id)),
+      ...(result.answerType
+        ? { answerType: normalizeAnswerType(result.answerType, sourceIds) }
+        : {}),
+      sourceIds,
       mode: "live",
     });
   } catch (error) {

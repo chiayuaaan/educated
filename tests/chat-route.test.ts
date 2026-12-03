@@ -35,6 +35,25 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("server-side persona chat", () => {
+  it("does not label an answer documented when no allowed evidence survives validation", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-placeholder");
+    createResponse.mockResolvedValue({
+      status: "completed",
+      output_text: JSON.stringify({
+        reply: "A fixture claim.",
+        emotion: "neutral",
+        sourceIds: ["invented"],
+        answerType: "documented",
+      }),
+    });
+    const result = await POST(
+      request({
+        personSlug: "donald-trump",
+        message: "What were your priorities?",
+      }),
+    );
+    expect((await result.json()).answerType).toBe("limited");
+  });
   it("reports demo mode without leaking configuration", async () => {
     expect(await (await GET()).json()).toEqual({ mode: "demo" });
   });

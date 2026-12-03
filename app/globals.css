@@ -3557,11 +3557,12 @@ a {
   background: #fff;
 }
 .intro-journey {
-  height: 360vh;
+  height: 1400svh;
   background: #fff;
 }
 .intro-stage {
   min-height: 560px;
+  height: 100svh;
   background: #fff;
 }
 .world-nav::before {
@@ -3577,13 +3578,12 @@ a {
 .intro-road-lines {
   position: absolute;
   z-index: 0;
-  left: 12vw;
-  top: 13vh;
-  width: 76vw;
-  height: 94vh;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
   opacity: 0.82;
-  transform-origin: 50% 28%;
+  pointer-events: none;
 }
 .intro-road-lines__surface {
   fill: #f2eee5;
@@ -3601,8 +3601,8 @@ a {
   fill: none;
   stroke: #d9542b;
   stroke-width: 1.5;
-  stroke-dasharray: 18 28;
-  stroke-dashoffset: var(--road-offset, 0px);
+  /* Each dash is projected from a fixed position on the world-space road. */
+  stroke-dasharray: none;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
   opacity: 0.72;
@@ -3640,6 +3640,15 @@ a {
 .intro-moment img {
   object-fit: contain;
   animation: none;
+}
+.intro-stage--projected .intro-moment {
+  left: 0;
+  top: 0;
+  right: auto;
+  bottom: auto;
+  width: 360px;
+  height: 333.333333px;
+  transform-origin: 0 0;
 }
 .intro-moment--newton {
   left: 2vw;
@@ -3692,7 +3701,7 @@ a {
 
 @media (max-width: 760px) {
   .intro-journey {
-    height: 330vh;
+    height: 1200svh;
   }
   .intro-stage {
     min-height: 520px;
@@ -3705,12 +3714,6 @@ a {
   .intro-copy h1 {
     max-width: 260px;
     font-size: clamp(2.3rem, 11vw, 3.7rem);
-  }
-  .intro-road-lines {
-    left: -4vw;
-    top: 18vh;
-    width: 108vw;
-    height: 86vh;
   }
   .intro-moment {
     height: auto;
@@ -3738,6 +3741,12 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .intro-journey {
+    height: 100svh;
+  }
+  .intro-stage {
+    position: relative;
+  }
   .intro-moment {
     display: block;
     opacity: 1;
@@ -3827,6 +3836,17 @@ a {
   margin-left: 6px;
 }
 .conversation-room__stage {
+  /* Match the fitted 1600 × 1000 backdrop, whose left window is at x=370. */
+  --conversation-drawing-width: 92cqw;
+  --conversation-drawing-height: 78cqh;
+  --conversation-drawing-unit: min(
+    calc(var(--conversation-drawing-width) / 1600),
+    calc(var(--conversation-drawing-height) / 1000)
+  );
+  --conversation-character-center: calc(
+    50cqw - 430 * var(--conversation-drawing-unit)
+  );
+  container-type: size;
   position: absolute;
   inset: 0;
 }
@@ -3868,7 +3888,8 @@ a {
   width: min(calc(100dvh - 330px), 650px);
   height: min(calc(100dvh - 330px), 650px);
   bottom: 168px;
-  left: 6vw;
+  left: var(--conversation-character-center);
+  translate: -50% 0;
   transform-origin: 50% 96%;
 }
 .conversation-character__sprite {
@@ -3877,13 +3898,15 @@ a {
   background-image: url("/illustrations/trump-expressions-v1.png");
   background-size: 200% 200%;
   background-repeat: no-repeat;
+  /* Centre the visible figure, not the uneven transparent sprite padding. */
+  translate: -6.7% 0;
   filter: drop-shadow(0 7px 3px #302c2510);
   animation: conversation-breathe 5s ease-in-out infinite;
   transform-origin: 50% 94%;
 }
 .conversation-character__shadow {
   position: absolute;
-  left: 24%;
+  left: 22.5%;
   width: 55%;
   bottom: 2%;
   height: 5%;
@@ -3902,7 +3925,11 @@ a {
   }
 }
 .conversation-character--thinking .conversation-character__sprite {
+  translate: -0.64% 0;
   animation: conversation-think 3s ease-in-out infinite;
+}
+.conversation-character--speaking .conversation-character__sprite {
+  translate: -1.28% 0;
 }
 @keyframes conversation-think {
   50% {
@@ -3910,6 +3937,7 @@ a {
   }
 }
 .conversation-character--surprised .conversation-character__sprite {
+  translate: -7.26% 0;
   animation:
     conversation-surprise 0.5s ease-out,
     conversation-breathe 5s 0.5s ease-in-out infinite;
@@ -4386,12 +4414,10 @@ a {
   background: #f7f0de;
   border-radius: 5px;
 }
-@media (min-width: 1600px) {
-  .conversation-character {
-    left: 12vw;
-  }
-}
 @media (max-width: 1050px) {
+  .conversation-room__stage {
+    --conversation-drawing-width: 112cqw;
+  }
   .conversation-room__nav {
     padding-inline: 25px;
   }
@@ -4399,7 +4425,6 @@ a {
     gap: 15px;
   }
   .conversation-character {
-    left: 0;
     bottom: 185px;
   }
   .conversation-character__caption {
@@ -4435,6 +4460,10 @@ a {
   }
 }
 @media (max-width: 600px) {
+  .conversation-room__stage {
+    --conversation-drawing-width: 100cqw;
+    --conversation-drawing-height: 55cqh;
+  }
   .conversation-room {
     min-height: 620px;
   }
@@ -4475,7 +4504,6 @@ a {
     width: min(calc(100dvh - 380px), 320px);
     height: min(calc(100dvh - 380px), 320px);
     max-width: none;
-    left: calc(25% - min(calc(50dvh - 190px), 160px));
     bottom: 206px;
   }
   .conversation-character__caption {

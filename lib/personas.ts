@@ -2,6 +2,7 @@ import { trumpConversation, type PersonaSource } from "@/content/conversations";
 import { getPerson } from "@/content/people";
 import { marieCurieInstructions, mockReplies } from "@/lib/persona";
 import type { ChatRequest, Emotion } from "@/lib/chat-schema";
+import type { AnswerType } from "./evidence";
 
 const sharedInstructions = `
 This is an openly labelled educational AI recreation, never the actual person.
@@ -54,6 +55,7 @@ export function getDemoReply(
   reply: string;
   emotion: Emotion;
   sourceIds: string[];
+  answerType?: AnswerType;
 } {
   const text = message.toLowerCase();
   if (slug === "marie-curie") {
@@ -64,6 +66,7 @@ export function getDemoReply(
         : 1;
     return {
       reply: mockReplies[index],
+      answerType: index === 1 ? "interpretation" : "documented",
       emotion: "thinking",
       sourceIds: ["curie-2"],
     };
@@ -77,6 +80,7 @@ export function getDemoReply(
       reply:
         "Hold on—that is beyond this room's date. We're at my first inauguration, January 2017. I can't speak from experience about what happens later. Ask me about the priorities I laid out then.",
       emotion: "surprised",
+      answerType: "limited",
       sourceIds: ["inauguration-record"],
     };
   if (/why.*(run|president)|business|deal|negotiat/.test(text))
@@ -84,6 +88,7 @@ export function getDemoReply(
       reply:
         "Look, I came to the campaign talking about business and building things. My argument was that experience making deals could help with trade and jobs. That was the case I made to voters—an argument, of course, not proof that every promise would work.",
       emotion: "speaking",
+      answerType: "interpretation",
       sourceIds: ["campaign-2016"],
     };
   if (/america first|priorit|trade|job|border|vision/.test(text))
@@ -92,18 +97,21 @@ export function getDemoReply(
         "My message was straightforward: put American workers and families first when making decisions on trade, jobs and borders. I also promised to rebuild infrastructure. Those were the priorities I set out at the inauguration. The promises and the results are different questions.",
       emotion: "speaking",
       sourceIds: ["inaugural-2017"],
+      answerType: "documented",
     };
   if (/hello|\bhi\b|hey|meet/.test(text))
     return {
       reply:
         "Hello. We're at the start of my first presidency. A big moment. You can ask about the campaign, business, or the priorities I brought to Washington. Where would you like to start?",
       emotion: "neutral",
+      answerType: "conversation",
       sourceIds: [],
     };
   return {
     reply:
       "Let me think about that. This room's record covers my campaign and first inauguration, so I can't give a supported answer to every question. Try one of the suggested questions about business or my priorities in January 2017.",
     emotion: "thinking",
+    answerType: "limited",
     sourceIds: [],
   };
 }

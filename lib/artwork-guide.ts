@@ -41,6 +41,14 @@ export function getArtworkDemoReply(slug: string, message: string) {
           : "This is a scripted preview, so I can only share prepared notes about this work’s history, technique and possible interpretations. Try a suggested question. OpenAI-powered conversation becomes available when the server’s API key is configured.";
   return {
     reply,
+    answerType:
+      reply === work.interpretation
+        ? "interpretation"
+        : reply === work.story || reply.startsWith(work.medium)
+          ? "documented"
+          : /^(hello|hi|hey)[!.\s]*$/.test(text.trim())
+            ? "conversation"
+            : "limited",
     emotion: "neutral" as const,
     sourceIds:
       reply === work.story ||

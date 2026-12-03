@@ -1,5 +1,11 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import {
   eventCategories,
@@ -23,18 +29,24 @@ export function EventGallery({ initialSlug }: { initialSlug?: string }) {
     running = useRef(false),
     stage = useRef<HTMLDivElement>(null),
     gallery = useRef<HTMLElement>(null),
+    menuOpen = useRef(false),
     reduced = useRef(false),
     drag = useRef<{ x: number; start: number; moved: boolean } | null>(null),
     suppress = useRef(false),
     wheelStart = useRef<number | null>(null),
     wheel = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navigate = useEventNavigation();
-  function move(value: number) {
+  const move = useCallback((value: number) => {
+    if (menuOpen.current) return;
     target.current = Math.max(0, Math.min(historyEvents.length - 1, value));
     if (running.current) return;
     running.current = true;
     let last = 0;
     const tick = (time: number) => {
+      if (menuOpen.current) {
+        running.current = false;
+        return;
+      }
       const dt = Math.min(40, time - (last || time - 16));
       last = time;
       current.current = reduced.current
@@ -50,7 +62,25 @@ export function EventGallery({ initialSlug }: { initialSlug?: string }) {
       if (running.current) raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
-  }
+  }, []);
+  const onMenuOpenChange = useCallback(
+    (open: boolean) => {
+      if (menuOpen.current === open) return;
+      menuOpen.current = open;
+      if (open) {
+        // Freeze existing motion as well as new wheel/drag/key input.
+        cancelAnimationFrame(raf.current);
+        running.current = false;
+        if (wheel.current) clearTimeout(wheel.current);
+        wheelStart.current = null;
+        drag.current = null;
+        setDragging(false);
+      } else {
+        move(Math.round(target.current));
+      }
+    },
+    [move],
+  );
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => (reduced.current = media.matches);
@@ -66,7 +96,8 @@ export function EventGallery({ initialSlug }: { initialSlug?: string }) {
     const el = gallery.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey) return;
+      // The modal is a DOM child of this gallery: leave its native scroll alone.
+      if (e.ctrlKey || menuOpen.current) return;
       e.preventDefault();
       const d =
         (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) *
@@ -86,9 +117,10 @@ export function EventGallery({ initialSlug }: { initialSlug?: string }) {
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, []);
+  }, [move]);
   const selected = historyEvents[active];
   function enter(event: HistoryEvent, node: HTMLElement, index: number) {
+    if (menuOpen.current) return;
     if (suppress.current) {
       suppress.current = false;
       return;
@@ -104,7 +136,7 @@ export function EventGallery({ initialSlug }: { initialSlug?: string }) {
       ref={gallery}
       className={`event-gallery ${dragging ? "is-dragging" : ""}`}
     >
-      <WorldNav current="events" />
+      <WorldNav current="events" onMenuOpenChange={onMenuOpenChange} />
       <BonusEventEntry />
       <h1 className="sr-only">Events — step into a moment</h1>
       <div className="event-category-bar" aria-label="Event categories">
@@ -154,6 +186,7 @@ export function EventGallery({ initialSlug }: { initialSlug?: string }) {
         tabIndex={0}
         aria-label="Event carousel. Scroll, drag, or use left and right arrow keys."
         onKeyDown={(e) => {
+          if (menuOpen.current) return;
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
             e.preventDefault();
             move(
@@ -162,7 +195,7 @@ export function EventGallery({ initialSlug }: { initialSlug?: string }) {
           }
         }}
         onPointerDown={(e) => {
-          if (e.button !== 0) return;
+          if (e.button !== 0 || menuOpen.current) return;
           suppress.current = false;
           drag.current = { x: e.clientX, start: target.current, moved: false };
         }}

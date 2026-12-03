@@ -21,6 +21,7 @@ import { useLearning } from "./LearningProvider";
 import { DiscussionPortrait } from "./DiscussionPortrait";
 import { RewardIcon } from "./LearningArt";
 import { WorldNav } from "./WorldNav";
+import { LearningPaths } from "./LearningPaths";
 
 function CuriosityDrawing() {
   return (
@@ -325,7 +326,7 @@ export function PersonalizedDiscoveries() {
     });
   }
   return (
-    <main className="fy-shell">
+    <main className="fy-shell fy-gallery">
       <WorldNav inline current="for-you" />
       <div className="fy-container">
         <div className="fy-topline">
@@ -418,6 +419,7 @@ export function PersonalizedDiscoveries() {
             </button>
           </div>
         )}
+        <LearningPaths />
         <section className="fy-discoveries" aria-labelledby="fy-results-title">
           <div className="fy-section-head">
             <div>

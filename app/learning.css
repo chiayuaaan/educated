@@ -143,6 +143,9 @@
   color: #302932;
   z-index: 2000;
   overscroll-behavior: contain;
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
 }
 .site-menu::backdrop {
   background: #28212b66;
@@ -1664,7 +1667,7 @@
   }
   .world-nav--inline {
     height: 72px;
-    padding: 0 22px !important;
+    padding: 0 var(--nav-gutter, var(--page-gutter, 22px)) !important;
   }
   .world-nav .world-nav__brand {
     font-size: 21px;

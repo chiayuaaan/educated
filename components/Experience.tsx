@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { WorldNav } from "./WorldNav";
+import { roadFrame, type RoadViewport } from "@/lib/road-walk";
 
 const moments = [
   {
@@ -37,108 +38,170 @@ const moments = [
 export function Experience() {
   const rootRef = useRef<HTMLElement>(null);
   const journeyRef = useRef<HTMLElement>(null);
+  const skipRef = useRef<(() => void) | null>(null);
+  const fadeId = `road-distance-${useId().replace(/:/g, "")}`;
+  const initial = roadFrame(0, { width: 1280, height: 720 });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    if (!rootRef.current || !journeyRef.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = gsap.context(() => {
-      gsap.set(".intro-moment", {
-        opacity: 1,
-        scale: 1,
-        xPercent: 0,
-        yPercent: 0,
-      });
-      gsap.set(".intro-arrival", {
-        opacity: 0,
-        y: 24,
-        pointerEvents: "none",
-      });
-
-      gsap
-        .timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: journeyRef.current,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 0.65,
-          },
-        })
-        .to(".intro-copy", { opacity: 0, y: -28, duration: 0.14 }, 0)
-        .to(
-          ".intro-road-lines",
-          {
-            scale: 1.34,
-            yPercent: 10,
-            "--road-offset": "-180px",
-            duration: 1,
-          },
-          0,
-        )
-        .to(
-          ".intro-moment--newton",
-          {
-            scale: 2.35,
-            xPercent: -118,
-            yPercent: 48,
-            duration: 0.32,
-          },
-          0,
-        )
-        .to(".intro-moment--newton", { opacity: 0, duration: 0.035 }, 0.29)
-        .to(
-          ".intro-moment--curie",
-          {
-            scale: 2.25,
-            xPercent: 122,
-            yPercent: 48,
-            duration: 0.36,
-          },
-          0.08,
-        )
-        .to(".intro-moment--curie", { opacity: 0, duration: 0.04 }, 0.4)
-        .to(
-          ".intro-moment--moon",
-          {
-            scale: 3.15,
-            xPercent: -142,
-            yPercent: 112,
-            duration: 0.48,
-          },
-          0.2,
-        )
-        .to(".intro-moment--moon", { opacity: 0, duration: 0.045 }, 0.64)
-        .to(
-          ".intro-moment--iwo",
-          {
-            scale: 3.05,
-            xPercent: 138,
-            yPercent: 108,
-            duration: 0.49,
-          },
-          0.3,
-        )
-        .to(".intro-moment--iwo", { opacity: 0, duration: 0.045 }, 0.75)
-        .to(".intro-progress span", { scaleX: 1, duration: 0.9 }, 0)
-        .to(
-          ".intro-arrival",
-          {
-            opacity: 1,
-            y: 0,
-            pointerEvents: "auto",
-            duration: 0.075,
-          },
-          0.9,
-        );
-    }, rootRef);
-    return () => ctx.revert();
+    const root = rootRef.current,
+      journey = journeyRef.current;
+    if (!root || !journey) return;
+    const stage = root.querySelector<HTMLElement>(".intro-stage")!;
+    const svg = root.querySelector<SVGSVGElement>(".intro-road-lines")!;
+    const surface = svg.querySelector<SVGPathElement>(
+      ".intro-road-lines__surface",
+    )!;
+    const edge = svg.querySelector<SVGPathElement>(".intro-road-lines__edge")!;
+    const centre = svg.querySelector<SVGPathElement>(
+      ".intro-road-lines__centre",
+    )!;
+    const fade = svg.querySelector<SVGLinearGradientElement>("linearGradient")!;
+    const arrival = root.querySelector<HTMLElement>(".intro-arrival")!;
+    const figures = Array.from(
+      root.querySelectorAll<HTMLElement>(".intro-moment"),
+    );
+    const driver = { progress: 0 };
+    let viewport: RoadViewport = {
+      width: stage.clientWidth,
+      height: stage.clientHeight,
+    };
+    function render() {
+      const frame = roadFrame(driver.progress, viewport);
+      svg.setAttribute("viewBox", `0 0 ${viewport.width} ${viewport.height}`);
+      surface.setAttribute("d", frame.road.surface);
+      edge.setAttribute("d", frame.road.edges);
+      centre.setAttribute("d", frame.road.centre);
+      fade.setAttribute("y1", String(frame.road.fadeStart));
+      fade.setAttribute("y2", String(frame.road.fadeEnd));
+      for (let i = 0; i < figures.length; i++) {
+        const pose = frame.moments[i],
+          node = figures[i];
+        node.style.transform = `translate3d(${pose.x.toFixed(3)}px, ${pose.y.toFixed(3)}px, 0) scale(${pose.scale.toFixed(5)})`;
+        node.style.visibility = pose.visible ? "visible" : "hidden";
+        node.style.zIndex = String(pose.zIndex);
+        node.dataset.depth = pose.depth.toFixed(3);
+      }
+      stage.dataset.cameraDistance = frame.camera.distance.toFixed(3);
+      stage.dataset.cameraYaw = frame.camera.yaw.toFixed(5);
+    }
+    function measure() {
+      viewport = { width: stage.clientWidth, height: stage.clientHeight };
+      render();
+    }
+    stage.classList.add("intro-stage--projected");
+    render();
+    let measuredJourneyHeight = journey.clientHeight;
+    let refreshFrame = 0;
+    const observer = new ResizeObserver(() => {
+      measure();
+      if (journey.clientHeight !== measuredJourneyHeight) {
+        measuredJourneyHeight = journey.clientHeight;
+        cancelAnimationFrame(refreshFrame);
+        refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+      }
+    });
+    observer.observe(stage);
+    observer.observe(journey);
+    const media = gsap.matchMedia();
+    media.add(
+      {
+        motion: "(prefers-reduced-motion: no-preference)",
+        still: "(prefers-reduced-motion: reduce)",
+      },
+      (context) => {
+        driver.progress = 0;
+        render();
+        if (context.conditions?.still) {
+          gsap.set(arrival, { opacity: 1, y: 0, pointerEvents: "auto" });
+          arrival.inert = false;
+          skipRef.current = null;
+          return;
+        }
+        gsap.set(arrival, { opacity: 0, y: 24, pointerEvents: "none" });
+        arrival.inert = true;
+        const timeline = gsap
+          .timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: journey,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: 0.45,
+              invalidateOnRefresh: true,
+              onRefresh: measure,
+            },
+          })
+          .to(".intro-copy", { opacity: 0, y: -28, duration: 0.14 }, 0)
+          .to(
+            driver,
+            {
+              progress: 1,
+              duration: 1,
+              onUpdate: () => {
+                render();
+                arrival.inert = driver.progress < 0.9;
+              },
+            },
+            0,
+          )
+          .to(".intro-progress span", { scaleX: 1, duration: 0.9 }, 0)
+          .to(
+            ".intro-arrival",
+            {
+              opacity: 1,
+              y: 0,
+              pointerEvents: "auto",
+              duration: 0.075,
+            },
+            0.9,
+          );
+        skipRef.current = () => {
+          const trigger = timeline.scrollTrigger;
+          if (!trigger) return;
+          window.scrollTo({ top: trigger.end, behavior: "instant" });
+          timeline.progress(1);
+          trigger.getTween()?.progress(1);
+          arrival.inert = false;
+          arrival
+            .querySelector<HTMLAnchorElement>("a")
+            ?.focus({ preventScroll: true });
+        };
+        return () => {
+          skipRef.current = null;
+        };
+      },
+      root,
+    );
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(refreshFrame);
+      media.revert();
+      skipRef.current = null;
+      stage.classList.remove("intro-stage--projected");
+      delete stage.dataset.cameraDistance;
+      delete stage.dataset.cameraYaw;
+      for (const node of figures) {
+        node.style.removeProperty("transform");
+        node.style.removeProperty("visibility");
+        node.style.removeProperty("z-index");
+        delete node.dataset.depth;
+      }
+    };
   }, []);
 
   return (
     <main ref={rootRef} className="intro-experience">
-      <a className="skip-link" href="#explore">
+      <a
+        className="skip-link"
+        href="#explore"
+        onClick={(event) => {
+          if (skipRef.current) {
+            event.preventDefault();
+            skipRef.current();
+          }
+        }}
+      >
         Skip to explore
       </a>
       <WorldNav />
@@ -150,22 +213,48 @@ export function Experience() {
         <div className="intro-stage">
           <svg
             className="intro-road-lines"
-            viewBox="0 0 1000 720"
+            viewBox="0 0 1280 720"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path
-              className="intro-road-lines__surface"
-              d="M 500 204 C 430 260 470 325 405 375 C 350 425 450 505 315 570 C 240 610 195 668 150 720 L 850 720 C 760 665 600 625 625 570 C 650 500 515 430 548 380 C 580 330 520 265 500 204 Z"
-            />
-            <path
-              className="intro-road-lines__edge"
-              d="M 500 204 C 430 260 470 325 405 375 C 350 425 450 505 315 570 C 240 610 195 668 150 720 M 500 204 C 520 265 580 330 548 380 C 515 430 650 500 625 570 C 600 625 760 665 850 720"
-            />
-            <path
-              className="intro-road-lines__centre"
-              d="M 510 710 C 410 625 515 560 468 500 C 422 442 555 392 492 337 C 455 302 520 250 500 218"
-            />
+            <defs>
+              <linearGradient
+                id={`${fadeId}-gradient`}
+                x1="0"
+                x2="0"
+                y1={initial.road.fadeStart}
+                y2={initial.road.fadeEnd}
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0" stopColor="white" stopOpacity="0" />
+                <stop offset="1" stopColor="white" />
+              </linearGradient>
+              <mask
+                id={fadeId}
+                x="0"
+                y="0"
+                width="100%"
+                height="100%"
+                maskUnits="userSpaceOnUse"
+              >
+                <rect
+                  width="100%"
+                  height="100%"
+                  fill={`url(#${fadeId}-gradient)`}
+                />
+              </mask>
+            </defs>
+            <g mask={`url(#${fadeId})`}>
+              <path
+                className="intro-road-lines__surface"
+                d={initial.road.surface}
+              />
+              <path className="intro-road-lines__edge" d={initial.road.edges} />
+              <path
+                className="intro-road-lines__centre"
+                d={initial.road.centre}
+              />
+            </g>
           </svg>
           <div className="intro-copy">
             <p>People · moments · ideas</p>
@@ -181,6 +270,7 @@ export function Experience() {
                 <Image
                   src={moment.src}
                   alt={moment.alt}
+                  loading="eager"
                   fill
                   sizes="(max-width: 700px) 70vw, 42vw"
                 />

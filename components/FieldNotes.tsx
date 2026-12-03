@@ -6,6 +6,7 @@ import { useLearning } from "./LearningProvider";
 import { WorldNav } from "./WorldNav";
 import { LearningTabs } from "./LearningHub";
 import { RewardIcon } from "./LearningArt";
+import { PersonalNoteRevision } from "./RevisionPractice";
 export function FieldNotes() {
   const { state, ready, saveNote, storageAvailable } = useLearning();
   const [editing, setEditing] = useState<string | null>(null),
@@ -126,6 +127,12 @@ export function FieldNotes() {
                     </>
                   )}
                   <footer>
+                    {state.notes[topic.id] && (
+                      <PersonalNoteRevision
+                        topicId={topic.id}
+                        text={state.notes[topic.id]}
+                      />
+                    )}
                     <Link
                       href={`/field-notes?topic=${encodeURIComponent(topic.category === "People" ? `person:${topic.id === "curie" ? "marie-curie" : "isaac-newton"}` : topic.category === "Artwork" ? `artwork:${topic.id === "wave" ? "the-great-wave" : "wheat-field-with-cypresses"}` : topic.id === "principia" ? "study:principia" : "event:life-in-the-blitz")}`}
                     >

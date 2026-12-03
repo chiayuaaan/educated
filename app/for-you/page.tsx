@@ -1,5 +1,6 @@
 import { PersonalizedDiscoveries } from "@/components/PersonalizedDiscoveries";
 import "./for-you.css";
+import "./gallery.css";
 export const metadata = {
   title: "For you — Educated?",
   description:

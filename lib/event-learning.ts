@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getHistoryEvent, type HistoryEvent } from "@/content/events";
+import { answerTypeSchema } from "./evidence";
 export const eventRequestSchema = z
   .object({
     eventSlug: z.string().max(50),
@@ -33,6 +34,7 @@ export const eventRequestSchema = z
   });
 export const eventReplySchema = z
   .object({
+    answerType: answerTypeSchema.optional(),
     reply: z.string().trim().min(1).max(900),
     emotion: z.enum(["neutral", "thinking", "speaking", "surprised"]),
     sourceIds: z.array(z.string().max(60)).max(3),
@@ -114,6 +116,7 @@ export function eventDemoReply(
       `I can help you explore ${event.clues.map((c) => c.title.toLowerCase()).join(", ")}. Choose a nearby clue or one of the suggested questions. In prepared mode, these are topic-based notes rather than generated answers to every question.`,
     emotion: "thinking",
     sourceIds: clue ? [clue.source] : [],
+    answerType: clue ? "documented" : "limited",
     mode: "demo",
   };
 }

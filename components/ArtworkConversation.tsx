@@ -4,8 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import type { Artwork } from "@/content/artworks";
 import { useNotes, useNotesJournal } from "./NotesProvider";
 import { MakeNotesLink } from "./MakeNotesLink";
+import { AnswerEvidence } from "./AnswerEvidence";
+import { readPrefilledQuestion } from "@/lib/learning-links";
 
-type Message = { role: "user" | "assistant"; content: string; cited?: boolean };
+type Message = {
+  role: "user" | "assistant";
+  content: string;
+  cited?: boolean;
+  answerType?: string;
+};
 const questions = [
   { label: "History", question: "What’s the story?" },
   { label: "Meaning", question: "What could it mean?" },
@@ -53,18 +60,17 @@ export function ArtworkConversation({ work }: { work: Artwork }) {
       title: work.title,
       category: "Artwork",
       topicIds: [`artwork:${work.slug}`],
-      messages: messages
-        .slice(-40)
-        .map(({ role, content }) => ({
-          role,
-          content,
-          speaker: role === "user" ? "You" : "Gallery guide",
-        })),
+      messages: messages.slice(-40).map(({ role, content }) => ({
+        role,
+        content,
+        speaker: role === "user" ? "You" : "Gallery guide",
+      })),
     },
     ready,
   );
 
   useEffect(() => {
+    setInput(readPrefilledQuestion());
     setMessages(readHistory(storageKey));
     setReady(true);
     const abort = new AbortController();
@@ -127,6 +133,7 @@ export function ArtworkConversation({ work }: { work: Artwork }) {
           role: "assistant",
           content: result.reply,
           cited: result.sourceIds?.includes("museum-record"),
+          answerType: result.answerType,
         },
       ]);
       if (result.mode === "demo" || result.mode === "live")
@@ -225,6 +232,23 @@ export function ArtworkConversation({ work }: { work: Artwork }) {
                 {message.role === "user" ? "You" : "Gallery guide"}
               </span>
               <p>{message.content}</p>
+              {message.role === "assistant" && (
+                <AnswerEvidence
+                  kind={message.answerType}
+                  sources={
+                    message.cited
+                      ? [
+                          {
+                            id: "museum-record",
+                            label: work.credit,
+                            href: work.source,
+                            notes: work.story,
+                          },
+                        ]
+                      : []
+                  }
+                />
+              )}
               {message.cited && (
                 <a href={work.source} target="_blank" rel="noreferrer">
                   Museum source ↗

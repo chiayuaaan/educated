@@ -6,6 +6,8 @@ import { WorldNav } from "./WorldNav";
 import { TopicActivity } from "./RewardGate";
 import { useNotesJournal } from "./NotesProvider";
 import { MakeNotesLink } from "./MakeNotesLink";
+import { AnswerEvidence } from "./AnswerEvidence";
+import { readPrefilledQuestion } from "@/lib/learning-links";
 import {
   cleanEventProgress,
   eventBadge,
@@ -22,9 +24,14 @@ type Line = {
   mode?: "demo" | "live" | "guide";
   emotion?: string;
   sourceIds?: string[];
+  answerType?: string;
 };
 type Camera = { yaw: number; pitch: number };
 export function EventRoom({ event }: { event: HistoryEvent }) {
+  useEffect(() => {
+    const question = readPrefilledQuestion();
+    if (question) setDraft(question);
+  }, [event.slug]);
   const [size, setSize] = useState({ width: 1280, height: 800 }),
     [camera, setCamera] = useState<Camera>({ yaw: 0, pitch: 0 }),
     [dragging, setDragging] = useState(false),
@@ -70,14 +77,12 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
       title: event.title,
       category: "Events",
       topicIds: [`event:${event.slug}`],
-      messages: lines
-        .slice(-40)
-        .map(({ role, content }) => ({
-          role,
-          content,
-          speaker:
-            role === "user" ? "You" : `${event.npc.name} (fictional guide)`,
-        })),
+      messages: lines.slice(-40).map(({ role, content }) => ({
+        role,
+        content,
+        speaker:
+          role === "user" ? "You" : `${event.npc.name} (fictional guide)`,
+      })),
     },
     ready,
   );
@@ -136,6 +141,7 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
             role: l.role,
             content: l.content,
             mode: l.mode,
+            answerType: l.answerType,
             sourceIds: Array.isArray(l.sourceIds)
               ? l.sourceIds.filter((id) =>
                   event.sources.some((s) => s.id === id),
@@ -294,6 +300,7 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
           data.error || "The guide couldn’t answer. Please try again.",
         );
       const parsed = eventReplySchema.safeParse({
+        answerType: data.answerType,
         reply: data.reply,
         emotion: data.emotion,
         sourceIds: data.sourceIds,
@@ -309,6 +316,7 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
           event.sources.some((s) => s.id === id),
         ),
         mode: data.mode,
+        answerType: parsed.data.answerType,
       };
       const next = [
         ...prior,
@@ -563,6 +571,22 @@ export function EventRoom({ event }: { event: HistoryEvent }) {
               </button>
             </header>
             <p>{bubble.content}</p>
+            <AnswerEvidence
+              kind={bubble.answerType}
+              onOpenChange={(open) => {
+                if (open && hide.current) clearTimeout(hide.current);
+              }}
+              sources={event.sources
+                .filter((s) => bubble.sourceIds?.includes(s.id))
+                .map((s) => ({
+                  ...s,
+                  notes: event.clues
+                    .filter((c) => c.source === s.id)
+                    .map((c) => c.fact)
+                    .join(" "),
+                }))}
+              reconstructed
+            />
             <footer>
               Fictional guide · not a historical quotation
               {canSpeak && (

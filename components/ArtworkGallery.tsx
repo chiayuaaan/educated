@@ -6,6 +6,7 @@ import { artworks } from "@/content/artworks";
 import {
   artworkCylinderPose,
   artworkDistance,
+  artworkSideScale,
   nearestArtworkPosition,
   wrapArtworkIndex,
 } from "@/lib/artwork-carousel";
@@ -102,7 +103,8 @@ export function ArtworkGallery({ initialSlug }: { initialSlug?: string }) {
         if (!card || index >= works.length) return;
         const distance = artworkDistance(index, progress.current, works.length);
         const pose = artworkCylinderPose(distance, width, works.length);
-        card.style.transform = `translate(-50%, -50%) translate3d(${pose.x}px, ${pose.y}px, ${pose.z}px) rotateY(${pose.rotation}deg)`;
+        const scale = artworkSideScale(distance);
+        card.style.transform = `translate(-50%, -50%) translate3d(${pose.x}px, ${pose.y}px, ${pose.z}px) rotateY(${pose.rotation}deg) scale(${scale})`;
         card.style.opacity = String(pose.opacity);
         card.style.pointerEvents = pose.opacity > 0.2 ? "auto" : "none";
         card.setAttribute("aria-hidden", String(pose.opacity <= 0.05));

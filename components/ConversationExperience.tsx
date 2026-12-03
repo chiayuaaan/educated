@@ -14,13 +14,22 @@ import { RoomBackdrop } from "@/components/RoomBackdrop";
 import { WorldNav } from "./WorldNav";
 import { useNotesJournal } from "./NotesProvider";
 import { MakeNotesLink } from "./MakeNotesLink";
+import { AnswerEvidence } from "./AnswerEvidence";
+import { normalizeAnswerType, type AnswerType } from "@/lib/evidence";
+import { readPrefilledQuestion } from "@/lib/learning-links";
 
 type Message = {
   role: "user" | "assistant";
   content: string;
   sourceIds?: string[];
+  answerType?: AnswerType;
 };
-type Reply = { reply: string; emotion: Emotion; sourceIds: string[] };
+type Reply = {
+  reply: string;
+  emotion: Emotion;
+  sourceIds: string[];
+  answerType?: AnswerType;
+};
 type Phase = "idle" | "waiting" | "speaking" | "reading";
 
 const frames: Record<Emotion, string> = {
@@ -65,17 +74,15 @@ export function ConversationExperience({
     title: person.name,
     category: "People",
     topicIds: [`person:${person.slug}`],
-    messages: messages
-      .slice(-40)
-      .map(({ role, content }) => ({
-        role,
-        content,
-        speaker:
-          role === "user" ? "You" : `${person.shortName} (AI recreation)`,
-      })),
+    messages: messages.slice(-40).map(({ role, content }) => ({
+      role,
+      content,
+      speaker: role === "user" ? "You" : `${person.shortName} (AI recreation)`,
+    })),
   });
 
   useEffect(() => {
+    setInput(readPrefilledQuestion());
     const controller = new AbortController();
     fetch("/api/chat", { signal: controller.signal, cache: "no-store" })
       .then((response) => response.json())
@@ -155,6 +162,10 @@ export function ConversationExperience({
       if (!response.ok || typeof data.reply !== "string" || !data.reply.trim())
         throw new Error(data.error || "No reply arrived. Please try again.");
       const nextReply: Reply = {
+        answerType: normalizeAnswerType(
+          data.answerType,
+          Array.isArray(data.sourceIds) ? data.sourceIds : [],
+        ),
         reply: data.reply,
         emotion: emotionSchema.safeParse(data.emotion).success
           ? data.emotion
@@ -174,6 +185,7 @@ export function ConversationExperience({
             role: "assistant" as const,
             content: nextReply.reply,
             sourceIds: nextReply.sourceIds,
+            answerType: nextReply.answerType,
           },
         ].slice(-40),
       );
@@ -338,6 +350,12 @@ export function ConversationExperience({
                 </button>
               )}
             </div>
+            <AnswerEvidence
+              kind={reply.answerType}
+              onOpenChange={setHoldingBubble}
+              sources={activeSources}
+              reconstructed
+            />
           </div>
         )}
 
@@ -517,6 +535,15 @@ export function ConversationExperience({
                   {message.role === "user" ? "YOU" : "DONALD · AI RECREATION"}
                 </span>
                 <p>{message.content}</p>
+                {message.role === "assistant" && (
+                  <AnswerEvidence
+                    kind={message.answerType}
+                    sources={person.sources.filter((s) =>
+                      message.sourceIds?.includes(s.id),
+                    )}
+                    reconstructed
+                  />
+                )}
                 {message.sourceIds?.map((id) => {
                   const source = person.sources.find((item) => item.id === id);
                   return source ? (

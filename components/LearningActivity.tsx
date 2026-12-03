@@ -7,9 +7,13 @@ import { useLearning } from "./LearningProvider";
 import { WorldNav } from "./WorldNav";
 import { RewardIcon } from "./LearningArt";
 import { RewardGate } from "./RewardGate";
+import { usePractice } from "./PracticeProvider";
+import { makeMistakeDeck } from "@/lib/practice";
+import { explanationLink } from "@/lib/learning-links";
 type Phase = "choose" | "quiz" | "cards" | "result";
 export function LearningActivity({ topic }: { topic: LearningTopic }) {
   const { state, ready, complete } = useLearning();
+  const practice = usePractice();
   const [phase, setPhase] = useState<Phase>("choose"),
     [kind, setKind] = useState<"quiz" | "cards">("quiz"),
     [step, setStep] = useState(0),
@@ -46,6 +50,10 @@ export function LearningActivity({ topic }: { topic: LearningTopic }) {
     setError("");
   }
   function finish(mode: "quiz" | "cards", payload: unknown) {
+    if (mode === "quiz" && Array.isArray(payload)) {
+      const deck = makeMistakeDeck(topic.id, payload);
+      if (deck) practice.save(deck);
+    }
     const result = complete(topic.id, mode, payload);
     setEarned(result.earned);
     if (
@@ -216,11 +224,31 @@ export function LearningActivity({ topic }: { topic: LearningTopic }) {
                       <strong>Answer: {q.options[q.answer]}</strong>
                     </p>
                     <p>{q.explanation}</p>
+                    {!evaluation?.correct[i] && (
+                      <div className="revision-remediation">
+                        <Link href={topic.href}>
+                          Revisit this learning environment
+                        </Link>
+                        <Link href={explanationLink(topic, q.prompt)}>
+                          {["curie", "wave", "blitz"].includes(topic.id)
+                            ? "Ask the guide to explain"
+                            : "Read the topic record"}
+                        </Link>
+                      </div>
+                    )}
                   </details>
                 ))}
               </div>
             )}
             <div className="learn-result-links">
+              {kind === "quiz" && evaluation && evaluation.score < 3 && (
+                <Link
+                  className="learn-button is-light"
+                  href={`/learn/review?deck=quiz-${topic.id}`}
+                >
+                  Practise the questions I missed
+                </Link>
+              )}
               <button
                 className="learn-button"
                 onClick={() => (passed ? setPhase("choose") : start(kind))}
@@ -293,6 +321,14 @@ export function LearningActivity({ topic }: { topic: LearningTopic }) {
                         : "Not quite—here’s the connection."}
                     </strong>
                     <p>{question.explanation}</p>
+                    {choice !== question.answer && (
+                      <div className="revision-remediation">
+                        <Link href={topic.href}>Revisit the topic</Link>
+                        <Link href={explanationLink(topic, question.prompt)}>
+                          Explore this explanation
+                        </Link>
+                      </div>
+                    )}
                   </div>
                 )}
                 <button

@@ -15,6 +15,7 @@ export function LearningTabs({
     <div className="learn-subnav">
       <nav aria-label="Your learning space">
         <Link href="/for-you">For you</Link>
+        <Link href="/learn/review">Revision shelf</Link>
         <Link
           href="/learn"
           aria-current={active === "play" ? "page" : undefined}

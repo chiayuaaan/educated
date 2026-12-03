@@ -5,6 +5,9 @@ import { LearningProvider } from "@/components/LearningProvider";
 import { NotesProvider } from "@/components/NotesProvider";
 import { RecommendationsProvider } from "@/components/RecommendationsProvider";
 import "./notes.css";
+import "./learning-upgrades.css";
+import "./alignment.css";
+import { PracticeProvider } from "@/components/PracticeProvider";
 
 export const metadata: Metadata = {
   title: "Educated? — Wander into knowledge",
@@ -20,7 +23,9 @@ export default function RootLayout({
       <body>
         <LearningProvider>
           <RecommendationsProvider>
-            <NotesProvider>{children}</NotesProvider>
+            <NotesProvider>
+              <PracticeProvider>{children}</PracticeProvider>
+            </NotesProvider>
           </RecommendationsProvider>
         </LearningProvider>
       </body>

@@ -94,12 +94,16 @@ describe("personalised discovery interactions", () => {
         screen.getByRole("group", { name: "Filter discoveries" }),
       ).getByRole("button", { name: "Events" }),
     );
-    expect(screen.getAllByRole("article")[0]).toHaveTextContent(
-      "First Moon Landing",
-    );
-    expect(screen.getAllByRole("article")[0]).toHaveTextContent(
-      "Matches your interest in space",
-    );
+    expect(
+      within(
+        screen.getByRole("region", { name: "Your next discovery." }),
+      ).getAllByRole("article")[0],
+    ).toHaveTextContent("First Moon Landing");
+    expect(
+      within(
+        screen.getByRole("region", { name: "Your next discovery." }),
+      ).getAllByRole("article")[0],
+    ).toHaveTextContent("Matches your interest in space");
     for (const category of [
       "People",
       "Artwork",
@@ -112,7 +116,11 @@ describe("personalised discovery interactions", () => {
           screen.getByRole("group", { name: "Filter discoveries" }),
         ).getByRole("button", { name: category }),
       );
-      expect(screen.getAllByRole("article").length).toBeGreaterThan(0);
+      expect(
+        within(
+          screen.getByRole("region", { name: "Your next discovery." }),
+        ).getAllByRole("article").length,
+      ).toBeGreaterThan(0);
     }
     expect(stored().interests).toEqual(["space"]);
     view.unmount();
@@ -156,7 +164,11 @@ describe("personalised discovery interactions", () => {
       screen.getByRole("heading", { name: /^The Metropolitan Museum of Art/ }),
     ).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Saved 1/ }));
-    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(
+      within(
+        screen.getByRole("region", { name: "For another day." }),
+      ).getAllByRole("article"),
+    ).toHaveLength(1);
     expect(screen.getByText("Saved by you for another day")).toBeVisible();
     fireEvent.click(
       screen.getByRole("button", {

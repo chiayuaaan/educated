@@ -185,6 +185,7 @@
   width: clamp(300px, 33vw, 495px);
   height: clamp(340px, 55svh, 560px);
   transform-style: preserve-3d;
+  transform-origin: 50% 100%;
   backface-visibility: hidden;
   opacity: 0;
   will-change: transform;

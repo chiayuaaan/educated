@@ -25,6 +25,8 @@ import { rewardUnlocked } from "@/lib/learning";
 import { useNotesJournal } from "./NotesProvider";
 import { MakeNotesLink } from "./MakeNotesLink";
 import { useRecommendationVisits } from "./RecommendationsProvider";
+import { DiscussionComparison } from "./DiscussionComparison";
+import { AnswerEvidence } from "./AnswerEvidence";
 
 export function DiscussionRoom({ roomId }: { roomId: string | null }) {
   const { state: learningState, ready: learningReady } = useLearning();
@@ -480,6 +482,14 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
           <button disabled={busy} onClick={() => void invite()}>
             Invite another voice <span>↗</span>
           </button>
+          <DiscussionComparison
+            config={config}
+            history={lines.map(({ speaker, content }) => ({
+              speaker,
+              content,
+            }))}
+            busy={busy}
+          />
         </div>
       </div>
       <dialog
@@ -535,6 +545,23 @@ export function DiscussionRoom({ roomId }: { roomId: string | null }) {
                         : "You"}
                     </span>
                     <p>{line.content}</p>
+                    {person && (
+                      <AnswerEvidence
+                        kind="interpretation"
+                        sources={
+                          line.sourceIds?.includes(person.id)
+                            ? [
+                                {
+                                  id: person.id,
+                                  ...person.source,
+                                  notes: person.record,
+                                },
+                              ]
+                            : []
+                        }
+                        reconstructed
+                      />
+                    )}
                     {person && (
                       <footer>
                         {line.mode === "demo"

@@ -1,9 +1,11 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EventGallery } from "@/components/EventGallery";
@@ -15,6 +17,12 @@ vi.mock("@/components/EventNavigation", () => ({
 }));
 beforeEach(() => {
   enter.mockReset();
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
   vi.stubGlobal(
     "matchMedia",
     vi.fn().mockReturnValue({
@@ -30,6 +38,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 describe("event gallery presentation", () => {
@@ -68,6 +77,83 @@ describe("event gallery presentation", () => {
       expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
         "The Printing Press",
       ),
+    );
+  });
+  it("lets the menu scroll natively while blocking background event navigation", async () => {
+    vi.useFakeTimers();
+    render(<EventGallery />);
+    const carousel = screen.getByRole("region", { name: /Event carousel/ });
+    const initialPortal = document
+      .querySelector(".event-portal.is-active")!
+      .getAttribute("style");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open navigation menu" }),
+    );
+    const menu = screen.getByRole("dialog", { name: "Explore Educated" });
+    expect(document.body.style.overflow).toBe("hidden");
+    const allowed = fireEvent.wheel(
+      within(menu).getByRole("link", { name: /Field notes/ }),
+      {
+        deltaY: 500,
+        bubbles: true,
+        cancelable: true,
+      },
+    );
+    expect(allowed).toBe(true);
+    // Even direct background events must not advance the carousel behind a modal.
+    fireEvent.keyDown(carousel, { key: "ArrowRight" });
+    fireEvent.click(screen.getByRole("button", { name: "Next event" }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+      "World War II",
+    );
+    expect(
+      document.querySelector(".event-portal.is-active")!.getAttribute("style"),
+    ).toBe(initialPortal);
+
+    fireEvent.click(
+      within(menu).getByRole("button", { name: "Close navigation menu" }),
+    );
+    expect(document.body.style.overflow).toBe("");
+    expect(
+      fireEvent.wheel(carousel, {
+        deltaY: 500,
+        bubbles: true,
+        cancelable: true,
+      }),
+    ).toBe(false);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+      "First Moon Landing",
+    );
+  });
+  it("pauses queued motion and wheel settling until the menu closes", async () => {
+    vi.useFakeTimers();
+    render(<EventGallery />);
+    const carousel = screen.getByRole("region", { name: /Event carousel/ });
+    fireEvent.wheel(carousel, { deltaY: 100, bubbles: true, cancelable: true });
+    fireEvent.click(screen.getByRole("button", { name: "Next event" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open navigation menu" }),
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+      "World War II",
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Close navigation menu" }),
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+      "First Moon Landing",
     );
   });
 });

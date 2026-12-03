@@ -19,6 +19,7 @@ import { useNotes } from "./NotesProvider";
 import { useLearning } from "./LearningProvider";
 import { DiscussionPortrait } from "./DiscussionPortrait";
 import { WorldNav } from "./WorldNav";
+import { NotesRevision } from "./RevisionPractice";
 
 function TopicPicture({ topic }: { topic: NoteTopic }) {
   if (topic.personId) {
@@ -946,6 +947,7 @@ export function NotesStudio({
                     ))}
                   </div>
                   <div className="ns-deck-actions">
+                    <NotesRevision key={deck.id} deck={deck} />
                     <button
                       className="ns-button ns-button--dark"
                       onClick={save}

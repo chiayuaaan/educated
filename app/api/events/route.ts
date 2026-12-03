@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
+import { evidenceInstructions, normalizeAnswerType } from "@/lib/evidence";
 import { getHistoryEvent } from "@/content/events";
 import {
   eventDemoReply,
@@ -88,7 +89,7 @@ export async function POST(request: NextRequest) {
         model: process.env.OPENAI_MODEL || "gpt-5-mini",
         store: false,
         max_output_tokens: 1800,
-        instructions: eventInstructions(event),
+        instructions: `${eventInstructions(event)}\n${evidenceInstructions}`,
         input: [
           {
             role: "user",
@@ -107,6 +108,15 @@ export async function POST(request: NextRequest) {
             schema: {
               type: "object",
               properties: {
+                answerType: {
+                  type: "string",
+                  enum: [
+                    "documented",
+                    "interpretation",
+                    "limited",
+                    "conversation",
+                  ],
+                },
                 reply: { type: "string" },
                 emotion: {
                   type: "string",
@@ -120,7 +130,7 @@ export async function POST(request: NextRequest) {
                   },
                 },
               },
-              required: ["reply", "emotion", "sourceIds"],
+              required: ["reply", "emotion", "sourceIds", "answerType"],
               additionalProperties: false,
             },
           },
@@ -142,6 +152,16 @@ export async function POST(request: NextRequest) {
       return json({ error: eventSafetyMessage, blocked: true }, 422);
     return json({
       ...reply,
+      ...(reply.answerType
+        ? {
+            answerType: normalizeAnswerType(
+              reply.answerType,
+              reply.sourceIds.filter((id) =>
+                event.sources.some((s) => s.id === id),
+              ),
+            ),
+          }
+        : {}),
       sourceIds: reply.sourceIds.filter((id) =>
         event.sources.some((s) => s.id === id),
       ),

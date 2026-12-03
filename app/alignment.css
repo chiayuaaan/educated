@@ -1,0 +1,460 @@
+/* Visual rails and optical corrections. Illustration/camera transforms stay local. */
+:root {
+  --page-gutter: clamp(22px, 4vw, 68px);
+  --page-width: 1440px;
+  --optical-hang: -0.025em;
+}
+
+/* Match the visible menu strokes to the content rail, rather than its hit box. */
+.world-nav .site-menu-trigger {
+  margin-inline-start: -8px;
+}
+.world-nav {
+  padding-inline: var(--page-gutter);
+}
+:is(.learn-shell, .lp-page, .fy-shell, .match-shell) > .world-nav--inline {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+.learn-shell > .learn-container,
+.lp-page > .lp-container,
+.fy-shell > .fy-container {
+  max-width: var(--page-width);
+  padding-inline: var(--page-gutter);
+}
+.learn-shell > .learn-activity-container,
+.learn-shell .study-room__main {
+  padding-inline: var(--page-gutter);
+}
+
+/* Compensate for the ink's side bearing, without moving text blocks or rules. */
+:is(
+    .learn-hero,
+    .learn-collection-heading,
+    .learn-activity-heading,
+    .learn-notes-heading,
+    .study-room__heading
+  )
+  h1,
+:is(.learn-section-head, .lp-heading, .fy-section-head, .match-section-heading)
+  h2,
+.lp-path-hero h1,
+.fy-hero h1,
+.ns-heading h1,
+.match-intro h1,
+.match-result-hero h1,
+.atlas-heading h1,
+.atlas-results__heading h1,
+.art-caption h2,
+.intro-copy h1,
+.event-gallery-copy h2,
+.profile-intro h1,
+.conversation-intro h1 {
+  position: relative;
+  inset-inline-start: var(--optical-hang);
+}
+:is(
+    .learn-hero,
+    .learn-section-head,
+    .learn-collection-heading,
+    .lp-heading,
+    .fy-section-head,
+    .ns-heading
+  )
+  > div {
+  min-width: 0;
+}
+
+/* Learning hub: the process rail and cards share the same column starts. */
+.learn-shell .learn-subnav nav {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  align-items: center;
+}
+.learn-shell .learn-subnav a {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.learn-shell .learn-wallet {
+  flex-shrink: 0;
+}
+.learn-shell .learn-hero__stats {
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.learn-shell .learn-hero__stats > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.learn-shell .learn-hero__stats strong {
+  margin: 0;
+  vertical-align: baseline;
+}
+.learn-shell .learn-how {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 24px;
+}
+.learn-shell .learn-how > span {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.learn-shell .learn-how b {
+  margin: 0;
+}
+.learn-shell .learn-topic-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.learn-shell .learn-topic-card__art {
+  flex-shrink: 0;
+}
+.learn-shell .learn-topic-card__copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.learn-shell .learn-topic-card h3 {
+  min-block-size: 2.16em;
+}
+.learn-shell .learn-topic-card .learn-card-link {
+  margin-top: auto;
+  min-height: 44px;
+}
+.learn-shell .learn-mini-progress {
+  flex-shrink: 0;
+}
+.learn-shell .learn-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.learn-shell .learn-badge h3 {
+  min-block-size: 2.16em;
+}
+.learn-shell .learn-badge > small {
+  margin-top: auto;
+}
+.learn-shell .learn-collectible {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.learn-shell .learn-collectible h3 {
+  min-block-size: 2.16em;
+}
+.learn-shell .learn-collectible > .learn-card-link {
+  margin-top: auto;
+  min-height: 44px;
+}
+.learn-shell .learn-collectible > .learn-button {
+  margin-top: auto;
+}
+.learn-shell .learn-mode {
+  min-width: 0;
+}
+.learn-shell .learn-mode h3 {
+  min-block-size: 1.1em;
+}
+.learn-shell .learn-section-head > p {
+  text-align: end;
+}
+
+/* Shared rows keep variable-length path titles, progress and actions aligned. */
+@supports (grid-template-rows: subgrid) {
+  .lp-section .lp-grid {
+    row-gap: 0;
+  }
+  .lp-section .lp-card {
+    display: grid;
+    grid-row: span 8;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-items: start;
+    justify-items: start;
+  }
+  .lp-section .lp-card small {
+    margin-top: 0;
+  }
+}
+.lp-page--path .lp-path-hero {
+  padding-block-start: 26px;
+  border-top: 1px solid transparent;
+}
+.lp-page--revision .revision-layout aside {
+  border-top: 1px solid var(--study-line);
+  padding-top: 36px;
+}
+.lp-page .lp-step-list li {
+  align-items: start;
+}
+.lp-page .lp-step-symbol {
+  font-size: 22px;
+  line-height: 1;
+  padding-top: 2px;
+}
+.lp-page .lp-catalogue-meta > div {
+  align-items: baseline;
+}
+.lp-page .lp-catalogue-meta dd {
+  min-width: 0;
+}
+.lp-page .lp-actions > :is(button, a) {
+  min-height: 44px;
+}
+.fy-gallery .fy-card-content {
+  display: flex;
+  flex-direction: column;
+}
+.fy-gallery .fy-card h3 {
+  min-block-size: 2.3em;
+}
+.fy-gallery .fy-card-actions {
+  min-height: 44px;
+}
+.fy-gallery .fy-section-head > div {
+  min-width: 0;
+}
+
+/* Keep counts stable as progress and rewards update. */
+:is(
+  .learn-wallet,
+  .learn-hero__stats,
+  .learn-mini-progress,
+  .learn-earned,
+  .learn-collection-tally,
+  .lp-catalogue-meta,
+  .art-detail__number,
+  .atlas-time__heading,
+  .match-progress
+) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gallery captions and room chrome use the viewport rail; the stages stay centered. */
+.art-carousel .art-caption {
+  left: var(--page-gutter);
+}
+.art-carousel .art-carousel__filters {
+  right: var(--page-gutter);
+}
+.art-carousel .art-carousel__footer {
+  left: var(--page-gutter);
+  right: var(--page-gutter);
+}
+.event-gallery .event-category-bar,
+.event-gallery .event-gallery-footer {
+  left: var(--page-gutter);
+  right: var(--page-gutter);
+}
+.event-gallery .event-gallery-copy {
+  left: var(--page-gutter);
+}
+.event-gallery .learn-bonus-entry {
+  right: var(--page-gutter);
+}
+.intro-stage .intro-copy {
+  left: var(--page-gutter);
+}
+.conversation-room .conversation-room__nav--context,
+.discussion-room .discussion-room__nav--context {
+  padding-inline: var(--page-gutter);
+}
+.conversation-room .conversation-room__era,
+.event-room .event-location {
+  left: var(--page-gutter);
+}
+.profile-page .profile-header--context {
+  padding-inline: var(--page-gutter);
+}
+.discussion-room .discussion-room__topic {
+  left: var(--page-gutter);
+}
+.event-room .event-room-nav--context {
+  padding-inline: var(--page-gutter);
+}
+.art-detail {
+  --nav-gutter: 0px;
+  padding-inline: var(--page-gutter);
+}
+.art-detail > .world-nav--inline {
+  padding-inline: 0;
+}
+
+/* Each application panel has its own rail, shared by its heading and controls. */
+.ns-shell .ns-topline {
+  padding-inline: var(--page-gutter);
+}
+.ns-shell .ns-compose__step > span {
+  flex-shrink: 0;
+}
+.ns-shell .ns-compose__step h2 {
+  min-width: 0;
+}
+.ns-shell .ns-heading .ns-mode {
+  margin-top: 0;
+}
+.as-shell .as-transcript {
+  padding-inline: 19px;
+}
+.as-shell .as-assistant-signature {
+  align-items: center;
+}
+.as-shell .as-composer-bottom {
+  align-items: center;
+}
+.match-shell
+  :is(
+    .match-intro,
+    .match-disclaimer,
+    .match-progress,
+    .match-question-layout,
+    .match-result-hero,
+    .match-result-complete,
+    .match-breakdown,
+    .match-why,
+    .match-next,
+    .match-other-minds,
+    .match-method,
+    .match-result-footer
+  ) {
+  padding-inline: var(--page-gutter);
+}
+.match-shell
+  :is(
+    .match-intro,
+    .match-disclaimer,
+    .match-result-hero,
+    .match-result-complete,
+    .match-breakdown,
+    .match-why,
+    .match-next,
+    .match-other-minds,
+    .match-method,
+    .match-result-footer
+  ) {
+  max-width: var(--page-width);
+}
+.match-shell .match-intro__cast {
+  width: 100%;
+  max-width: 525px;
+  justify-self: end;
+}
+.match-shell .match-intro__facts {
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.match-shell .match-intro__facts > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.match-shell .match-intro__facts strong {
+  margin: 0;
+}
+.atlas-experience :is(.atlas-discovery, .atlas-results, .atlas-story) {
+  padding-inline: var(--page-gutter);
+}
+.atlas-experience > .world-nav {
+  padding-inline: max(
+    var(--page-gutter),
+    calc((100vw - 1680px) / 2 + var(--page-gutter))
+  );
+}
+.atlas-experience .atlas-heading {
+  gap: 24px;
+  align-items: end;
+}
+.atlas-experience .atlas-heading > p {
+  margin-inline-end: 0;
+  text-align: end;
+}
+.atlas-experience .atlas-heading > div {
+  min-width: 0;
+}
+
+@media (max-width: 1000px) {
+  .learn-shell .learn-how {
+    column-gap: 17px;
+  }
+}
+@media (max-width: 800px) {
+  .lp-section .lp-grid {
+    row-gap: 46px;
+  }
+  .lp-section .lp-card {
+    display: flex;
+    grid-row: auto;
+  }
+  .lp-page--path .lp-path-hero {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .lp-page--revision .revision-layout aside {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .fy-gallery .fy-card h3 {
+    min-block-size: 0;
+  }
+}
+@media (max-width: 760px) {
+  .learn-shell .learn-subnav {
+    gap: 16px;
+  }
+  .learn-shell .learn-subnav nav {
+    padding-block: 2px 7px;
+  }
+  .learn-shell .learn-subnav a {
+    font-size: 13px;
+  }
+  .learn-shell .learn-hero__stats {
+    gap: 14px 24px;
+  }
+  .learn-shell .learn-how {
+    grid-template-columns: 1fr;
+    row-gap: 14px;
+  }
+  .learn-shell .learn-how > span {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 10px;
+  }
+  .learn-shell .learn-section-head {
+    align-items: start;
+  }
+  .learn-shell .learn-section-head > p {
+    text-align: start;
+  }
+  .lp-page .lp-path-hero,
+  .lp-page .lp-path-content {
+    min-width: 0;
+  }
+  .ns-shell .ns-topline > div {
+    gap: 24px;
+  }
+  .ns-shell .ns-heading {
+    align-items: start;
+  }
+  .atlas-experience .atlas-heading {
+    align-items: start;
+  }
+  .atlas-experience .atlas-heading > p {
+    text-align: start;
+  }
+  .as-shell .as-transcript {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 480px) {
+  .learn-shell .learn-topic-card h3 {
+    min-block-size: 0;
+  }
+}

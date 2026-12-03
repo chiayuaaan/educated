@@ -2,14 +2,21 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import type { Person, RelatedObject } from "@/content/people";
 import { WorldNav } from "./WorldNav";
 import { TopicActivity } from "./RewardGate";
 import { useNotesJournal } from "./NotesProvider";
 import { MakeNotesLink } from "./MakeNotesLink";
+import { AnswerEvidence } from "./AnswerEvidence";
+import { readPrefilledQuestion } from "@/lib/learning-links";
 
-type Message = { role: "user" | "assistant"; content: string };
+type Message = {
+  role: "user" | "assistant";
+  content: string;
+  sourceIds?: string[];
+  answerType?: string;
+};
 
 function ObjectIllustration({ object }: { object: RelatedObject }) {
   return (
@@ -44,19 +51,24 @@ export function ProfileExperience({ person }: { person: Person }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const question = readPrefilledQuestion();
+    if (question) {
+      setInput(question);
+      setChatOpen(true);
+    }
+  }, [person.slug]);
   const archiveForNotes = useNotesJournal(
     {
       id: `person:${person.slug}`,
       title: person.name,
       category: "People",
       topicIds: [`person:${person.slug}`],
-      messages: messages
-        .slice(-40)
-        .map(({ role, content }) => ({
-          role,
-          content,
-          speaker: role === "user" ? "You" : "Marie (AI recreation)",
-        })),
+      messages: messages.slice(-40).map(({ role, content }) => ({
+        role,
+        content,
+        speaker: role === "user" ? "You" : "Marie (AI recreation)",
+      })),
     },
     messages.some((m) => m.role === "user") && !loading,
   );
@@ -79,12 +91,19 @@ export function ProfileExperience({ person }: { person: Person }) {
         reply?: string;
         error?: string;
         mode?: string;
+        sourceIds?: string[];
+        answerType?: string;
       };
       if (!response.ok || !data.reply)
         throw new Error(data.error || "No response was returned.");
       setMessages((current) => [
         ...current,
-        { role: "assistant", content: data.reply! },
+        {
+          role: "assistant",
+          content: data.reply!,
+          sourceIds: data.sourceIds,
+          answerType: data.answerType,
+        },
       ]);
     } catch (error) {
       setMessages((current) => [
@@ -296,6 +315,15 @@ export function ProfileExperience({ person }: { person: Person }) {
                   className={`chat-message chat-message--${message.role}`}
                 >
                   {message.content}
+                  {message.role === "assistant" && (
+                    <AnswerEvidence
+                      kind={message.answerType}
+                      sources={person.sources
+                        .map((s, i) => ({ ...s, id: `curie-${i + 1}` }))
+                        .filter((s) => message.sourceIds?.includes(s.id))}
+                      reconstructed
+                    />
+                  )}
                 </div>
               ))}
               {loading && (
