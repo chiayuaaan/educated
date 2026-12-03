@@ -2,10 +2,17 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
+  defaultHeritageExhibit,
+  getHeritageExhibit,
+  heritageExhibits,
+} from "@/content/heritage";
+import {
   canSaveHeritageDiscovery,
   emptyHeritageProgress,
   examineHeritagePart,
   heritagePhoneLink,
+  heritageStorageKey,
+  HERITAGE_KEY,
   readHeritageProgress,
   saveHeritageDiscovery,
 } from "@/lib/heritage";
@@ -101,5 +108,67 @@ describe("heritage discovery", () => {
         new URL("../public/models/draco/draco_decoder.wasm", import.meta.url),
       ).subarray(0, 4),
     ).toEqual(Buffer.from([0, 97, 115, 109]));
+  });
+  it("separates sculpture progress while retaining the original Apollo save key", () => {
+    expect(heritageStorageKey(defaultHeritageExhibit.id)).toBe(HERITAGE_KEY);
+    const dory = getHeritageExhibit("doryphoros")!;
+    const venus = getHeritageExhibit("venus-de-milo")!;
+    expect(heritageStorageKey(dory.id)).not.toBe(heritageStorageKey(venus.id));
+    let progress = emptyHeritageProgress();
+    for (const part of dory.parts)
+      progress = examineHeritagePart(progress, part.id, dory);
+    progress.solved = true;
+    progress = saveHeritageDiscovery(progress, 100, dory);
+    expect(readHeritageProgress(JSON.stringify(progress), dory).savedAt).toBe(
+      100,
+    );
+    expect(readHeritageProgress(JSON.stringify(progress), venus)).toEqual(
+      emptyHeritageProgress(),
+    );
+    expect(canSaveHeritageDiscovery(progress, venus)).toBe(false);
+    expect(
+      examineHeritagePart(emptyHeritageProgress(), "ascent", venus).examined,
+    ).toEqual([]);
+  });
+  it("links QR codes to the selected sculpture and rejects unknown destinations", () => {
+    expect(
+      heritagePhoneLink(
+        "https://educated.example/?token=private",
+        "venus-de-milo",
+      ),
+    ).toBe("https://educated.example/heritage/venus-de-milo");
+    expect(
+      heritagePhoneLink("https://educated.example", "../../elsewhere"),
+    ).toBeNull();
+  });
+  it("registers two complete sculpture scans with bounded local 3D assets", () => {
+    const sculptures = heritageExhibits.filter(
+      (exhibit) => exhibit.category === "sculpture",
+    );
+    expect(sculptures.map((exhibit) => exhibit.id)).toEqual([
+      "doryphoros",
+      "venus-de-milo",
+    ]);
+    for (const exhibit of sculptures) {
+      const model = readFileSync(
+        new URL(`../public${exhibit.model}`, import.meta.url),
+      );
+      expect(model.readUInt32LE(8)).toBe(model.length);
+      expect(model.length).toBeLessThan(8 * 1024 * 1024);
+      const json = JSON.parse(
+        model.subarray(20, 20 + model.readUInt32LE(12)).toString(),
+      );
+      expect(
+        json.buffers.every((buffer: { uri?: string }) => !buffer.uri),
+      ).toBe(true);
+      expect(exhibit.parts).toHaveLength(3);
+      expect(
+        exhibit.investigation.choices.some(
+          (choice) => choice.id === exhibit.investigation.correct,
+        ),
+      ).toBe(true);
+      expect(exhibit.provenance.toLowerCase()).toContain("plaster cast");
+      expect(exhibit.credit).toContain("Public domain");
+    }
   });
 });

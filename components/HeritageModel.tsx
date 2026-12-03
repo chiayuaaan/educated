@@ -1,14 +1,20 @@
 "use client";
 import { useEffect, useRef, useState, createElement } from "react";
 import type { ModelViewerElement } from "@google/model-viewer";
-import { heritageExhibit, type HeritagePartId } from "@/content/heritage";
+import {
+  defaultHeritageExhibit,
+  type HeritageExhibit,
+  type HeritagePartId,
+} from "@/content/heritage";
 
 export function HeritageModel({
+  exhibit = defaultHeritageExhibit,
   active,
   examined,
   onExamine,
   onPhone,
 }: {
+  exhibit?: HeritageExhibit;
   active: HeritagePartId | null;
   examined: HeritagePartId[];
   onExamine: (id: HeritagePartId) => void;
@@ -85,11 +91,31 @@ export function HeritageModel({
 
   useEffect(() => {
     if (!viewer.current || !loaded) return;
-    const part = heritageExhibit.parts.find((part) => part.id === active);
-    viewer.current.cameraOrbit = part?.orbit ?? "-28deg 76deg 0.88m";
-    viewer.current.cameraTarget = part?.target ?? "0m 0.15m 0m";
+    const part = exhibit.parts.find((part) => part.id === active);
+    viewer.current.cameraOrbit = part?.orbit ?? exhibit.camera.orbit;
+    viewer.current.cameraTarget = part?.target ?? exhibit.camera.target;
     if (reduceMotion) viewer.current.jumpCameraToGoal();
-  }, [active, loaded, reduceMotion]);
+  }, [active, loaded, reduceMotion, exhibit]);
+
+  async function saveView() {
+    if (!viewer.current || !loaded) return;
+    try {
+      const blob = await viewer.current.toBlob({
+        mimeType: "image/png",
+        idealAspect: true,
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `educated-${exhibit.id}-view.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setMessage(
+        "This view could not be saved. You can still download your discovery after the investigation.",
+      );
+    }
+  }
 
   async function activateAR() {
     if (!viewer.current || launching || !canAR || !secure) return;
@@ -122,12 +148,12 @@ export function HeritageModel({
             {
               ref: viewer,
               key: retry,
-              src: heritageExhibit.model,
-              poster: heritageExhibit.poster,
-              alt: "Three-dimensional Apollo lunar module with upper cabin, descent stage and four landing legs. Drag to rotate; pinch or scroll to zoom.",
+              src: exhibit.model,
+              poster: exhibit.poster,
+              alt: exhibit.alt,
               "camera-controls": true,
-              "camera-orbit": "-28deg 76deg 0.88m",
-              "camera-target": "0m 0.15m 0m",
+              "camera-orbit": exhibit.camera.orbit,
+              "camera-target": exhibit.camera.target,
               "min-camera-orbit": "auto 10deg 0.5m",
               "max-camera-orbit": "auto 90deg 1.8m",
               "field-of-view": "32deg",
@@ -144,7 +170,7 @@ export function HeritageModel({
               loading: "eager",
             },
             <span slot="ar-button" hidden />,
-            heritageExhibit.parts.map((part, index) => (
+            exhibit.parts.map((part, index) => (
               <button
                 key={part.id}
                 slot={`hotspot-${part.id}`}
@@ -169,12 +195,9 @@ export function HeritageModel({
         )}
         {error && (
           <div className="heritage-model__fallback" role="status">
-            {/* A genuine NASA preview remains available if WebGL is unavailable. */}
+            {/* The exhibit preview remains available if WebGL is unavailable. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={heritageExhibit.poster}
-              alt="NASA’s Apollo lunar-module model"
-            />
+            <img src={exhibit.poster} alt={`Preview of ${exhibit.title}`} />
             <p>
               The 3D viewer could not load. You can still explore every detail
               below.
@@ -196,12 +219,15 @@ export function HeritageModel({
       </div>
       <div className="heritage-model__tools">
         <span>Drag to rotate · Pinch or scroll to zoom</span>
+        <button disabled={!loaded} onClick={saveView}>
+          Save view
+        </button>
         <button
           disabled={!loaded}
           onClick={() => {
             if (!viewer.current) return;
-            viewer.current.cameraOrbit = "-28deg 76deg 0.88m";
-            viewer.current.cameraTarget = "0m 0.15m 0m";
+            viewer.current.cameraOrbit = exhibit.camera.orbit;
+            viewer.current.cameraTarget = exhibit.camera.target;
             if (reduceMotion) viewer.current.jumpCameraToGoal();
           }}
         >
@@ -232,7 +258,7 @@ export function HeritageModel({
             ? "For AR, open the published HTTPS website in Safari. 3D works here."
             : phone && loaded && !canAR
               ? "AR isn’t available in this browser. Try Safari on a supported iPhone, or stay in 3D."
-              : "Tabletop model · about 39 cm wide at its starting scale"}
+              : exhibit.tabletop}
         </p>
       </div>
       {message && (

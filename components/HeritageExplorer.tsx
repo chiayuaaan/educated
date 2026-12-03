@@ -1,9 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { heritageExhibit, type HeritagePartId } from "@/content/heritage";
 import {
-  HERITAGE_KEY,
+  defaultHeritageExhibit,
+  type HeritageExhibit,
+  type HeritagePartId,
+} from "@/content/heritage";
+import {
+  heritageStorageKey,
   canSaveHeritageDiscovery,
   emptyHeritageProgress,
   examineHeritagePart,
@@ -15,7 +19,13 @@ import {
 import { WorldNav } from "./WorldNav";
 import { HeritageModel, ARIcon } from "./HeritageModel";
 
-export function HeritageExplorer() {
+export function HeritageExplorer({
+  exhibit = defaultHeritageExhibit,
+}: { exhibit?: HeritageExhibit } = {}) {
+  return <HeritageRoom key={exhibit.id} exhibit={exhibit} />;
+}
+
+function HeritageRoom({ exhibit }: { exhibit: HeritageExhibit }) {
   const [progress, setProgress] = useState(emptyHeritageProgress);
   const [ready, setReady] = useState(false);
   const [storage, setStorage] = useState(true);
@@ -24,10 +34,14 @@ export function HeritageExplorer() {
   const [feedback, setFeedback] = useState("");
   const [phoneOpen, setPhoneOpen] = useState(false);
   const snapshot = useRef(progress);
-  const detail = heritageExhibit.parts.find((part) => part.id === active);
+  const storageKey = heritageStorageKey(exhibit.id);
+  const detail = exhibit.parts.find((part) => part.id === active);
   useEffect(() => {
     try {
-      const saved = readHeritageProgress(localStorage.getItem(HERITAGE_KEY));
+      const saved = readHeritageProgress(
+        localStorage.getItem(storageKey),
+        exhibit,
+      );
       snapshot.current = saved;
       setProgress(saved);
     } catch {
@@ -35,16 +49,17 @@ export function HeritageExplorer() {
     }
     setReady(true);
     const sync = (event: StorageEvent) => {
-      if (event.key !== HERITAGE_KEY && event.key !== null) return;
+      if (event.key !== storageKey && event.key !== null) return;
       const next = readHeritageProgress(
         event.key === null ? null : event.newValue,
+        exhibit,
       );
       snapshot.current = next;
       setProgress(next);
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, []);
+  }, [exhibit, storageKey]);
 
   function update(change: (current: HeritageProgress) => HeritageProgress) {
     if (!ready) return;
@@ -52,7 +67,7 @@ export function HeritageExplorer() {
     snapshot.current = next;
     setProgress(next);
     try {
-      localStorage.setItem(HERITAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(storageKey, JSON.stringify(next));
       setStorage(true);
     } catch {
       setStorage(false);
@@ -60,16 +75,16 @@ export function HeritageExplorer() {
   }
   function examine(id: HeritagePartId) {
     setActive(id);
-    update((current) => examineHeritagePart(current, id));
+    update((current) => examineHeritagePart(current, id, exhibit));
   }
   function downloadDiscovery() {
-    const text = `Educated? · AR heritage explorer\n${heritageExhibit.title}\n\nMy discovery\n${heritageExhibit.discovery}\n\nExplored: ${heritageExhibit.parts.map((part) => part.title).join(", ")}\n\n3D model: ${heritageExhibit.credit}\n${heritageExhibit.source}\nHistorical source: ${heritageExhibit.landingSource}\n\nA tabletop educational model; this record does not verify an AR placement.\n`;
+    const text = `Educated? · AR heritage explorer\n${exhibit.title}\n\nMy discovery\n${exhibit.investigation.discovery}\n\nExplored: ${exhibit.parts.map((part) => part.title).join(", ")}\n\nAbout this model\n${exhibit.provenance}\n\n3D model: ${exhibit.credit}\n${exhibit.source}\nEvidence: ${exhibit.investigation.evidence.href}\n\nA tabletop educational model; this record does not verify an AR placement.\n`;
     const href = URL.createObjectURL(
       new Blob([text], { type: "text/plain;charset=utf-8" }),
     );
     const link = document.createElement("a");
     link.href = href;
-    link.download = "educated-apollo-discovery.txt";
+    link.download = `educated-${exhibit.id}-discovery.txt`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
@@ -79,46 +94,44 @@ export function HeritageExplorer() {
       <WorldNav inline />
       <main className="heritage-main">
         <div className="heritage-topline">
-          <span>AR HERITAGE EXPLORER</span>
+          <Link href="/heritage">
+            AR COLLECTION /{" "}
+            {exhibit.category === "sculpture"
+              ? "SCULPTURE"
+              : "SPACE EXPLORATION"}
+          </Link>
           <button onClick={() => setPhoneOpen(true)}>
             Take this exhibit with you <ARIcon />
           </button>
         </div>
         <section className="heritage-gallery" aria-labelledby="heritage-title">
           <div className="heritage-caption">
-            <p className="heritage-kicker">SPACE EXPLORATION · 1969</p>
+            <p className="heritage-kicker">{exhibit.kicker}</p>
             <h1 id="heritage-title">
-              Apollo lunar module<span>.</span>
+              {exhibit.title}
+              <span>.</span>
             </h1>
             <dl>
-              <div>
-                <dt>MISSION</dt>
-                <dd>Apollo lunar landings</dd>
-              </div>
-              <div>
-                <dt>MODEL BY</dt>
-                <dd>NASA</dd>
-              </div>
-              <div>
-                <dt>YOUR VIEW</dt>
-                <dd>3D & real-world AR</dd>
-              </div>
+              {exhibit.metadata.map((item) => (
+                <div key={item.label}>
+                  <dt>{item.label}</dt>
+                  <dd>{item.value}</dd>
+                </div>
+              ))}
             </dl>
-            <p className="heritage-summary">{heritageExhibit.summary}</p>
-            <p className="heritage-small">
-              A digital model of the lunar-module design, rather than a scan of
-              a flown artifact.
-            </p>
+            <p className="heritage-summary">{exhibit.summary}</p>
+            <p className="heritage-small">{exhibit.provenance}</p>
             <a
               className="heritage-source"
-              href={heritageExhibit.source}
+              href={exhibit.source}
               target="_blank"
               rel="noreferrer"
             >
-              Model & credit: {heritageExhibit.credit}
+              Model & credit: {exhibit.credit}
             </a>
           </div>
           <HeritageModel
+            exhibit={exhibit}
             active={active}
             examined={progress.examined}
             onExamine={examine}
@@ -132,7 +145,7 @@ export function HeritageExplorer() {
               LOOK A LITTLE CLOSER
             </p>
             <nav className="heritage-parts" aria-label="Exhibit details">
-              {heritageExhibit.parts.map((part, index) => (
+              {exhibit.parts.map((part, index) => (
                 <button
                   key={part.id}
                   className={active === part.id ? "is-active" : ""}
@@ -158,26 +171,29 @@ export function HeritageExplorer() {
               <h2>{detail?.title ?? "Turn it. Find a detail."}</h2>
               <p>
                 {detail?.description ??
-                  "Rotate the model, then select a numbered point. Discover what went back to orbit—and what stayed behind."}
+                  "Rotate the model, then select a numbered point. Follow the details and discover the story behind the object."}
               </p>
               {detail && (
                 <a
                   className="heritage-source"
-                  href={heritageExhibit[detail.source]}
+                  href={detail.evidence.href}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Read the NASA source
+                  Read the source
                 </a>
               )}
             </div>
             <div className="heritage-progress">
               <label htmlFor="heritage-progress">
-                Details explored <span>{progress.examined.length} / 3</span>
+                Details explored{" "}
+                <span>
+                  {progress.examined.length} / {exhibit.parts.length}
+                </span>
               </label>
               <progress
                 id="heritage-progress"
-                max={3}
+                max={exhibit.parts.length}
                 value={progress.examined.length}
               />
             </div>
@@ -190,25 +206,22 @@ export function HeritageExplorer() {
         >
           <div>
             <p className="heritage-kicker">YOUR INVESTIGATION</p>
-            <h2 id="heritage-question">
-              What carried the astronauts
-              <br className="heritage-desktop-break" /> back to lunar orbit?
-            </h2>
+            <h2 id="heritage-question">{exhibit.investigation.question}</h2>
             <p>Explore the three details, then follow the evidence.</p>
           </div>
           <div className="heritage-investigation__activity">
             {progress.solved ? (
               <div className="heritage-discovery">
                 <p className="heritage-detail__label">DISCOVERY MADE</p>
-                <h3>The ascent stage returned to orbit.</h3>
-                <p>{heritageExhibit.discovery}</p>
+                <h3>{exhibit.investigation.heading}</h3>
+                <p>{exhibit.investigation.discovery}</p>
                 <a
                   className="heritage-source"
-                  href={heritageExhibit.landingSource}
+                  href={exhibit.investigation.evidence.href}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Evidence · NASA’s Apollo landing sites
+                  Evidence · {exhibit.investigation.evidence.label}
                 </a>
               </div>
             ) : (
@@ -216,35 +229,29 @@ export function HeritageExplorer() {
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (!answer) {
-                    setFeedback("Choose a stage first.");
+                    setFeedback("Choose an answer first.");
                     return;
                   }
-                  if (answer === "ascent") {
+                  if (answer === exhibit.investigation.correct) {
                     update((current) => ({ ...current, solved: true }));
                     setFeedback("");
                   } else {
-                    setFeedback(
-                      "Look again at the upper cabin. The landing stage stayed on the surface—what could lift off from it?",
-                    );
+                    setFeedback(exhibit.investigation.hint);
                   }
                 }}
               >
                 <fieldset disabled={!ready || progress.examined.length < 3}>
                   <legend className="heritage-sr-only">
-                    Choose the part that returned to orbit
+                    Choose an answer to the investigation
                   </legend>
-                  {[
-                    { id: "descent", title: "The descent stage" },
-                    { id: "ascent", title: "The ascent stage" },
-                    { id: "both", title: "Both stages together" },
-                  ].map((option) => (
+                  {exhibit.investigation.choices.map((option) => (
                     <label
                       className={answer === option.id ? "is-selected" : ""}
                       key={option.id}
                     >
                       <input
                         type="radio"
-                        name="return-stage"
+                        name="heritage-answer"
                         value={option.id}
                         checked={answer === option.id}
                         onChange={() => {
@@ -275,12 +282,16 @@ export function HeritageExplorer() {
                 )}
               </form>
             )}
-            {canSaveHeritageDiscovery(progress) && (
+            {canSaveHeritageDiscovery(progress, exhibit) && (
               <div className="heritage-save">
                 <button
                   className="heritage-button heritage-button--primary"
                   disabled={!ready || Boolean(progress.savedAt && storage)}
-                  onClick={() => update(saveHeritageDiscovery)}
+                  onClick={() =>
+                    update((current) =>
+                      saveHeritageDiscovery(current, Date.now(), exhibit),
+                    )
+                  }
                 >
                   {progress.savedAt && storage
                     ? "Discovery saved ✓"
@@ -310,15 +321,26 @@ export function HeritageExplorer() {
             On iPhone, the camera view opens in Apple Quick Look; learning
             details remain here.
           </p>
-          <Link href="/events/apollo-11">Continue to the Moon landing</Link>
+          <Link href={exhibit.related.href}>{exhibit.related.label}</Link>
         </footer>
       </main>
-      {phoneOpen && <PhoneEntry onClose={() => setPhoneOpen(false)} />}
+      <div className="heritage-exhibit-switch">
+        <Link href="/heritage">Browse all AR exhibits</Link>
+      </div>
+      {phoneOpen && (
+        <PhoneEntry exhibit={exhibit} onClose={() => setPhoneOpen(false)} />
+      )}
     </div>
   );
 }
 
-function PhoneEntry({ onClose }: { onClose: () => void }) {
+function PhoneEntry({
+  exhibit,
+  onClose,
+}: {
+  exhibit: HeritageExhibit;
+  onClose: () => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [link, setLink] = useState("");
   const [draft, setDraft] = useState("");
@@ -330,12 +352,12 @@ function PhoneEntry({ onClose }: { onClose: () => void }) {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     dialog.current?.showModal();
-    setLink(heritagePhoneLink(window.location.href) ?? "");
+    setLink(heritagePhoneLink(window.location.href, exhibit.id) ?? "");
     return () => {
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
     };
-  }, []);
+  }, [exhibit.id]);
   useEffect(() => {
     if (!link) return;
     let cancelled = false;
@@ -388,6 +410,7 @@ function PhoneEntry({ onClose }: { onClose: () => void }) {
           <br />
           In your room.
         </h2>
+        <p className="heritage-phone__exhibit">{exhibit.title}</p>
         {link ? (
           <>
             <div className="heritage-phone__qr">
@@ -426,7 +449,7 @@ function PhoneEntry({ onClose }: { onClose: () => void }) {
             className="heritage-phone__link-form"
             onSubmit={(event) => {
               event.preventDefault();
-              const next = heritagePhoneLink(draft);
+              const next = heritagePhoneLink(draft, exhibit.id);
               if (!next) {
                 setError(
                   "Use your published HTTPS website address, such as your Vercel link. A localhost address won’t open on your phone.",

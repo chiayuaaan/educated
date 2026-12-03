@@ -7,7 +7,13 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HeritageExplorer } from "@/components/HeritageExplorer";
-import { HERITAGE_KEY, readHeritageProgress } from "@/lib/heritage";
+import { HeritageCollection } from "@/components/HeritageCollection";
+import { getHeritageExhibit } from "@/content/heritage";
+import {
+  HERITAGE_KEY,
+  heritageStorageKey,
+  readHeritageProgress,
+} from "@/lib/heritage";
 
 vi.mock("@/components/WorldNav", () => ({
   WorldNav: () => <nav aria-label="Main navigation" />,
@@ -95,11 +101,16 @@ describe("heritage exhibit flow", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create phone QR" }));
     await screen.findByAltText("Scan to open this AR exhibit on your phone");
     expect(
-      screen.getByRole("link", { name: "https://educated.example/heritage" }),
-    ).toHaveAttribute("href", "https://educated.example/heritage");
+      screen.getByRole("link", {
+        name: "https://educated.example/heritage/apollo-lunar-module",
+      }),
+    ).toHaveAttribute(
+      "href",
+      "https://educated.example/heritage/apollo-lunar-module",
+    );
     const { toDataURL } = await import("qrcode");
     expect(toDataURL).toHaveBeenCalledWith(
-      "https://educated.example/heritage",
+      "https://educated.example/heritage/apollo-lunar-module",
       expect.any(Object),
     );
     fireEvent.click(
@@ -117,12 +128,66 @@ describe("heritage exhibit flow", () => {
       new Event("error"),
     );
     expect(screen.getByText(/3D viewer could not load/)).toBeVisible();
-    expect(
-      screen.getByAltText("NASA’s Apollo lunar-module model"),
-    ).toBeVisible();
-    fireEvent.click(
-      screen.getByRole("button", { name: "Ascent stage" }),
-    );
+    expect(screen.getByAltText("Preview of Apollo lunar module")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Ascent stage" }));
     expect(screen.getByText(/upper cabin held two astronauts/)).toBeVisible();
+  });
+  it("filters the collection without loading every model", () => {
+    const view = render(<HeritageCollection />);
+    expect(screen.getAllByRole("link", { name: /in 3D and AR$/ })).toHaveLength(
+      3,
+    );
+    expect(view.container.querySelector("model-viewer")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Sculpture" }));
+    expect(screen.getAllByRole("link", { name: /in 3D and AR$/ })).toHaveLength(
+      2,
+    );
+    expect(
+      screen.queryByRole("link", { name: /Explore Apollo/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Space exploration" }));
+    expect(screen.getAllByRole("link", { name: /in 3D and AR$/ })).toHaveLength(
+      1,
+    );
+    expect(
+      screen.getByRole("link", { name: /Explore Apollo/ }),
+    ).toHaveAttribute("href", "/heritage/apollo-lunar-module");
+  });
+  it("saves a sculpture-specific finding and resets the room when the exhibit changes", async () => {
+    const dory = getHeritageExhibit("doryphoros")!;
+    const venus = getHeritageExhibit("venus-de-milo")!;
+    const view = render(<HeritageExplorer exhibit={dory} />);
+    for (const part of dory.parts) {
+      const button = screen.getByRole("button", { name: part.title });
+      await waitFor(() => expect(button).toBeEnabled());
+      fireEvent.click(button);
+    }
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: "Shifted weight and opposing body angles",
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Check my discovery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save my discovery" }));
+    expect(
+      readHeritageProgress(
+        localStorage.getItem(heritageStorageKey(dory.id)),
+        dory,
+      ).savedAt,
+    ).toBeGreaterThan(0);
+    expect(localStorage.getItem(HERITAGE_KEY)).toBeNull();
+    view.rerender(<HeritageExplorer exhibit={venus} />);
+    expect(
+      screen.getByRole("heading", { name: "Venus de Milo." }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("progressbar", { name: /Details explored/ }),
+    ).toHaveAttribute("value", "0");
+    expect(
+      screen.getByRole("button", { name: "Check my discovery" }),
+    ).toBeDisabled();
+    expect(
+      screen.queryByRole("button", { name: "Discovery saved ✓" }),
+    ).not.toBeInTheDocument();
   });
 });
