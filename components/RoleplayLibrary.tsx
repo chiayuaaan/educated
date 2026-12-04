@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { WorldNav } from "./WorldNav";
+import { BrandLogo } from "./BrandLogo";
 import { useRoleplay } from "./useRoleplay";
 import {
   dunkirkStory,
@@ -178,8 +179,8 @@ export function RoleplayIntroduction() {
         <img src={roleplayImages.road.src} alt={roleplayImages.road.alt} />
         <div className="rp-opening-shade" />
         <header>
-          <Link href="/roleplay" className="rp-scene-brand">
-            Educated?
+          <Link href="/" className="rp-scene-brand" aria-label="Educated home">
+            <BrandLogo light />
           </Link>
           <Link href="/roleplay/dunkirk/play">Skip opening ↗</Link>
         </header>

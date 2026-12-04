@@ -5,6 +5,7 @@ import { useLearning } from "./LearningProvider";
 import { badgeProgress, diamonds } from "@/lib/learning";
 import { learningBadges } from "@/content/learning";
 import { RewardIcon } from "./LearningArt";
+import { BrandLogo } from "./BrandLogo";
 type Area =
   | "intro"
   | "people"
@@ -111,8 +112,13 @@ export function SiteMenu({
         >
           <div className="site-menu__sheet">
             <header>
-              <Link href="/" className="world-nav__brand" onClick={close}>
-                Educated<span>?</span>
+              <Link
+                href="/"
+                className="world-nav__brand"
+                aria-label="Educated home"
+                onClick={close}
+              >
+                <BrandLogo />
               </Link>
               <button aria-label="Close navigation menu" onClick={close}>
                 ×
@@ -178,7 +184,7 @@ export function WorldNav({
       <div className="world-nav__identity">
         <SiteMenu current={current} onOpenChange={onMenuOpenChange} />
         <Link className="world-nav__brand" href="/" aria-label="Educated home">
-          Educated<span>?</span>
+          <BrandLogo light={light} />
         </Link>
       </div>
       <nav className="world-nav__links" aria-label="Main learning areas">

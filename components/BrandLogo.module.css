@@ -1,0 +1,42 @@
+.logo {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 150px;
+  aspect-ratio: 1659 / 404;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+
+/* Crop only the presentation: the original logo pixels remain untouched. */
+.logo img {
+  position: absolute;
+  display: block;
+  width: 130.92224%;
+  height: auto;
+  max-width: none;
+  left: -15.55154%;
+  top: -42.32673%;
+  user-select: none;
+}
+
+.light {
+  mix-blend-mode: screen;
+}
+
+.light img {
+  filter: contrast(1.5);
+}
+
+@media (max-width: 760px) {
+  .logo {
+    width: 56px;
+    aspect-ratio: 869 / 735;
+  }
+
+  .logo img {
+    width: 176.75489%;
+    left: -38.66513%;
+    top: -22.17687%;
+  }
+}

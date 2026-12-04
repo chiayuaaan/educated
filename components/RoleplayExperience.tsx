@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { BrandLogo } from "./BrandLogo";
 import {
   useCallback,
   useEffect,
@@ -577,8 +578,8 @@ export function RoleplayExperience() {
         </p>
       )}
       <header className="rp-scene-header">
-        <Link href="/roleplay" className="rp-scene-brand">
-          Educated?
+        <Link href="/" className="rp-scene-brand" aria-label="Educated home">
+          <BrandLogo light />
         </Link>
         <div>
           <button onClick={() => setPanel("Journal")}>Journal</button>
