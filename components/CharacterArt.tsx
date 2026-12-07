@@ -52,7 +52,7 @@ export function CharacterArt({
           strokeWidth="4"
           strokeLinejoin="round"
         />
-        <path d="M106 170 L111 286" stroke="#ffffff55" strokeWidth="3" />
+        <path d="M106 170 L111 286" stroke="#fbfbfb55" strokeWidth="3" />
         <path
           d="M72 194 C48 214 43 248 51 268"
           fill="none"

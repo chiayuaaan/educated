@@ -508,7 +508,7 @@ export function DiscoveryGlobe({
               <circle className="atlas-marker__hit" r="12" />
               <circle className="atlas-marker__halo" r="9" />
               <circle className="atlas-marker__dot" r="4.5" />
-              <circle r="1.1" fill="#fff" />
+              <circle r="1.1" fill="#fbfbfb" />
             </g>
           );
         })}

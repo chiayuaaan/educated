@@ -87,7 +87,7 @@
   padding: 14px 23px;
   border: 1px solid var(--match-ink);
   background: var(--match-blue);
-  color: white !important;
+  color: #fbfbfb !important;
   border-radius: 6px;
   font-size: 14px;
   font-weight: 650;
@@ -453,7 +453,7 @@
   flex-shrink: 0;
 }
 .match-answer.is-selected {
-  color: white;
+  color: #fbfbfb;
   border-color: #3249bf;
   background: var(--match-blue);
 }
@@ -664,7 +664,7 @@
   min-width: 0;
   width: 100%;
   border: 1px solid #dbd2e4;
-  background: white;
+  background: #fbfbfb;
   padding: 10px;
   border-radius: 4px;
   color: #675772;
@@ -674,7 +674,7 @@
   border: 0;
   border-radius: 4px;
   background: #4f3d72;
-  color: white;
+  color: #fbfbfb;
   padding: 8px 12px;
   font-size: 11px;
   white-space: nowrap;
@@ -790,7 +790,7 @@
   width: 15px;
   height: 15px;
   border: 2px solid var(--axis-color);
-  background: white;
+  background: #fbfbfb;
   border-radius: 50%;
   top: -3px;
   transform: translateX(-50%);

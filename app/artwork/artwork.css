@@ -691,7 +691,7 @@
 .art-chat__bubble--user {
   border-radius: 17px 17px 4px 17px;
   background: #137aeb;
-  color: white;
+  color: #fbfbfb;
   margin-left: auto;
 }
 .art-chat__bubble a {
@@ -736,7 +736,7 @@
   white-space: nowrap;
   border: 1px solid #d4dbd8;
   border-radius: 30px;
-  background: #fffffff2;
+  background: #fbfbfbf2;
   color: #416f87;
   font-size: 9px;
   padding: 7px 12px;
@@ -780,7 +780,7 @@
   padding: 10px;
   border: 1px solid #d0d4c7;
   border-radius: 22px;
-  background: #ffffff80;
+  background: #fbfbfb80;
 }
 .art-chat__form:focus-within {
   border-color: #8b9a9c;
@@ -808,7 +808,7 @@
   border: 0;
   border-radius: 50%;
   background: #137aeb;
-  color: white;
+  color: #fbfbfb;
   font-size: 20px;
   flex-shrink: 0;
 }

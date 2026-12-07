@@ -1,0 +1,34 @@
+{
+  "marie-curie.webp": {
+    "title": "Marie Curie c1920",
+    "photographer": "Henri Manuel",
+    "source": "https://commons.wikimedia.org/wiki/File:Marie_Curie_c1920.jpg",
+    "license": "Public domain",
+    "changes": "Resized and encoded as WebP; original photographic appearance retained."
+  },
+  "albert-einstein.webp": {
+    "title": "Einstein 1921 portrait2",
+    "photographer": "Ferdinand Schmutzer",
+    "source": "https://commons.wikimedia.org/wiki/File:Einstein_1921_portrait2.jpg",
+    "license": "Public domain",
+    "changes": "Resized and encoded as WebP; original photographic appearance retained."
+  },
+  "mandela-cutout.webp": {
+    "source": "/history/mandela.webp",
+    "changes": "Background extraction using the built-in image tool, then trimmed and encoded as WebP.",
+    "method": "Built-in image editing tool; transparent background extraction.",
+    "prompt": "Use case: background-extraction. Edit target: the supplied historical colour photograph. Extract ONLY Nelson Mandela, the seated man at the centre foreground in a navy suit. Remove every other person, microphones, furniture, documents and the entire background. Preserve Mandela’s original photographic face, clothes, pose and visible body exactly; do not stylize, recolour, invent missing body parts or add any text. Keep the original visible crop of his body with clean natural edges and genuine transparent alpha. Asset: isolated historical person for a minimal educational website."
+  },
+  "timeline.jpg": {
+    "source": "User-supplied timelineHCI.jpg",
+    "changes": "None"
+  },
+  "talking-people.jpg": {
+    "source": "User-supplied Kolozsváry_Talking_People.jpg",
+    "changes": "Original file preserved and shown in its original colours."
+  },
+  "explore.jpg": {
+    "source": "User-supplied explore.jpg",
+    "changes": "None"
+  }
+}

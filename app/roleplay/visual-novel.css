@@ -102,7 +102,7 @@
   cursor: default;
 }
 .rp-advance-zone:focus-visible {
-  outline: 1px solid #ffffff80 !important;
+  outline: 1px solid #fbfbfb80 !important;
   outline-offset: -7px !important;
 }
 .rp-vn .rp-hotspots {
@@ -243,7 +243,7 @@
   text-align: left;
   background: #edf0e8eb;
   color: #26312b;
-  border: 1px solid #ffffffb0;
+  border: 1px solid #fbfbfbb0;
   border-radius: 0;
   padding: 14px 20px;
   cursor: pointer;
@@ -254,7 +254,7 @@
     transform 0.18s;
 }
 .rp-vn-choice-list > button:hover {
-  background: #fff;
+  background: #fbfbfb;
   transform: translateY(-2px);
 }
 .rp-vn-choice-list > button:focus-visible {

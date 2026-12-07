@@ -368,7 +368,7 @@ function PhoneEntry({
           width: 440,
           margin: 4,
           errorCorrectionLevel: "M",
-          color: { dark: "#292728", light: "#ffffff" },
+          color: { dark: "#292728", light: "#fbfbfb" },
         }),
       )
       .then((image) => {

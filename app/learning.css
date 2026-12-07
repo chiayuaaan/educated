@@ -835,7 +835,7 @@
   border: 1px solid var(--learn-line);
   border-radius: 5px;
   font-size: 14px;
-  background: white;
+  background: #fbfbfb;
   cursor: pointer;
 }
 .learn-play fieldset input {
@@ -1546,7 +1546,7 @@
 }
 .study-room__illustration {
   position: relative;
-  background: #fff;
+  background: #fbfbfb;
   border: 1px solid #eee5df;
   border-radius: 6px;
   min-height: 420px;

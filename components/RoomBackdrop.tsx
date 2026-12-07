@@ -40,7 +40,7 @@ export function USFlag({
       stroke="none"
       data-us-flag="true"
     >
-      <rect width="190" height="100" fill="#fff" />
+      <rect width="190" height="100" fill="#fbfbfb" />
       {Array.from({ length: 7 }, (_, index) => (
         <rect
           key={index}
@@ -62,7 +62,7 @@ export function USFlag({
               (col * 2 + (row % 2 === 0 ? 1 : 2)) * (76 / 12),
               (row + 1) * (70 / 13),
             )}
-            fill="#fff"
+            fill="#fbfbfb"
           />
         )),
       )}
@@ -150,7 +150,7 @@ function PictureFrame({
 }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect width={width} height={height} rx="2" fill="#fff" />
+      <rect width={width} height={height} rx="2" fill="#fbfbfb" />
       <rect
         x="7"
         y="7"
@@ -188,7 +188,7 @@ function BookRow({
     <g transform={`translate(${x} ${y})`}>
       {Array.from({ length: count }, (_, index) => {
         const h = height - (index % 3) * 7;
-        const fill = index === 2 ? "#e7dfcb" : index === 5 ? "#d6e0dc" : "#fff";
+        const fill = index === 2 ? "#e7dfcb" : index === 5 ? "#d6e0dc" : "#fbfbfb";
         return (
           <g key={index} transform={`translate(${index * 19} ${height - h})`}>
             <rect width="15" height={h} rx="1.5" fill={fill} />
@@ -308,7 +308,7 @@ function CivicRoom() {
           fill="#f2e7d4"
         />
         <path d="M42-2L75-6" stroke={accent.gold} strokeWidth="3" />
-        <path d="M47-4L52-48L90-43L82-6" fill="#fff" />
+        <path d="M47-4L52-48L90-43L82-6" fill="#fbfbfb" />
         <path d="M62-32H79M60-23H78" stroke={lightInk} />
         <path d="M-20 97H144M-8 98V140M131 98V140" />
       </g>
@@ -337,7 +337,7 @@ function Microscope() {
       <path d="M30 9L47 16L34 47L18 40Z" fill="#dce8e5" stroke={accent.green} />
       <path d="M35 5L50 11L47 17L31 11ZM24 44L33 48L28 57L19 53Z" />
       <path d="M47 31Q81 51 55 94M50 35Q68 53 51 80M13 68H59M23 69L18 99M53 94V99M7 100H75L80 108H2Z" />
-      <circle cx="52" cy="45" r="6" fill="#fff" />
+      <circle cx="52" cy="45" r="6" fill="#fbfbfb" />
       <path d="M40 84Q47 78 53 84" />
     </g>
   );
@@ -374,7 +374,7 @@ function LabRoom() {
       <g transform="translate(210 560)">
         <path
           d="M13 8H40M17 8V56L0 106Q-2 113 7 113H47Q54 113 51 106L35 56V8"
-          fill="#fff"
+          fill="#fbfbfb"
         />
         <path
           d="M12 79L5 103Q2 108 9 108H45L35 79Z"
@@ -383,7 +383,7 @@ function LabRoom() {
         />
         <path
           d="M61 27H88M66 27V90Q65 111 77 111Q90 110 85 90V27"
-          fill="#fff"
+          fill="#fbfbfb"
         />
         <path
           d="M70 74V95Q70 105 77 105Q83 105 81 95V74"
@@ -392,7 +392,7 @@ function LabRoom() {
         />
         <path
           d="M109 0H131M113 0V51Q94 56 92 77Q91 109 122 112Q151 112 151 84Q153 60 128 51V0"
-          fill="#fff"
+          fill="#fbfbfb"
         />
         <path
           d="M97 82Q119 78 146 83Q148 105 121 106Q98 105 97 82Z"

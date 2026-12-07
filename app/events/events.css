@@ -39,7 +39,7 @@
   color: var(--event-muted);
 }
 .event-gallery {
-  --event-paper: #ffffff;
+  --event-paper: #fbfbfb;
   --event-ink: #262d35;
   --event-muted: #788694;
   --event-line: #dce2e7;
@@ -211,7 +211,7 @@
 .event-portal__veil {
   position: absolute;
   inset: 0;
-  background: #ffffff;
+  background: #fbfbfb;
   opacity: 0.18;
   transition: opacity 0.4s;
 }
@@ -229,7 +229,7 @@
   white-space: nowrap;
   font-size: 8px;
   letter-spacing: 0.12em;
-  background: #ffffffed;
+  background: #fbfbfbed;
   color: var(--event-gallery-accent);
   border: 1px solid #dbe1e7;
   border-radius: 5px;
@@ -341,7 +341,7 @@
   border-radius: 20px;
   font: 500 8px var(--body);
   letter-spacing: 0.15em;
-  background: #ffffffed;
+  background: #fbfbfbed;
   color: #416584;
   white-space: nowrap;
 }

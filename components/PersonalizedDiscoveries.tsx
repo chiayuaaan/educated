@@ -45,7 +45,7 @@ function CuriosityDrawing() {
         transform="rotate(-8 110 112)"
       >
         <path d="m52 75 63 9 49-19 5 106-52 19-65-11Z" fill="#f6d5e2" />
-        <path d="m51 69 63 13 49-23 1 105-49 20-64-13Z" fill="white" />
+        <path d="m51 69 63 13 49-23 1 105-49 20-64-13Z" fill="#fbfbfb" />
         <path d="m114 83 1 101M64 88l34 7m-34 8 34 7m-34 8 24 5m39-26 23-11m-23 28 23-11m-23 29 20-9" />
         <path d="m91 77 1 37 9-5 7 9V81" fill="#d5c4f2" />
       </g>
@@ -58,7 +58,7 @@ function CuriosityDrawing() {
       >
         <path
           d="M216 43h30m-25 1v55l-34 62q-7 17 12 17h69q18 0 10-17l-36-62V44"
-          fill="white"
+          fill="#fbfbfb"
         />
         <path
           d="m208 127-19 35q-5 12 10 12h68q12 0 6-12l-19-35q-13 7-24 0t-22 0Z"
@@ -101,11 +101,11 @@ function MuseumDrawing() {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path d="m34 59 84-35 86 35-3 8H36Z" fill="white" />
+        <path d="m34 59 84-35 86 35-3 8H36Z" fill="#fbfbfb" />
         <path d="M118 25v-12h26l-5 7 5 7h-26M45 74h150M44 129h152M35 136h170v9H35Z" />
         {[52, 93, 134, 175].map((x) => (
           <g key={x}>
-            <path d={`M${x} 79h12v45h-12Z`} fill="white" />
+            <path d={`M${x} 79h12v45h-12Z`} fill="#fbfbfb" />
             <path d={`M${x - 3} 75h18m-18 52h18M${x + 6} 83v36`} />
           </g>
         ))}

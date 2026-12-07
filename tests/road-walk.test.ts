@@ -182,7 +182,7 @@ describe("first-person history road", () => {
           .digest("hex"),
       ).toBe(hash);
   });
-  it("preserves every intro/arrival text style and the exact existing visible copy", () => {
+  it("preserves the road title typography while moving exploration into the tutorial", () => {
     const css = readFileSync("app/globals.css", "utf8");
     const rules = [
       ...css.matchAll(/[^{}]*\.(?:intro-copy|intro-arrival)[^{]*\{[^}]*\}/g),
@@ -190,17 +190,22 @@ describe("first-person history road", () => {
     expect(rules).toHaveLength(26);
     expect(
       createHash("sha256").update(JSON.stringify(rules)).digest("hex"),
-    ).toBe("1d8a075b6b1d26648df84fc67a0ba12fd1ef4a8747d947f7e2be1f5820136e4b");
+    ).toBe("f18e6434eeeafd0f817445b8e3d8e7fb97ec6ee1f7c5bfccd4d2706e44ce69af");
     const source = readFileSync("components/Experience.tsx", "utf8");
     for (const text of [
       "Skip to explore",
       "People · moments · ideas",
       "Walk through history.",
       "Scroll to enter",
-      "The road opens into rooms of remarkable lives.",
-      "Explore people",
     ])
       expect(source).toContain(text);
+    expect(source).not.toContain('className="intro-arrival"');
+    expect(source).not.toContain(
+      "The road opens into rooms of remarkable lives.",
+    );
+    expect(readFileSync("components/LandingSky.tsx", "utf8")).toContain(
+      "Explore people",
+    );
     expect(source).not.toContain("--road-offset");
     expect(source).not.toMatch(/\.to\(\s*["']\.intro-moment/);
   });

@@ -8,7 +8,7 @@
   --ns-blue: #d8edf4;
   --ns-yellow: #ffe797;
   color: var(--ns-ink);
-  background: #fff;
+  background: #fbfbfb;
   min-height: 100svh;
   font-family: var(--body);
 }
@@ -50,7 +50,7 @@
   margin-top: 0;
 }
 .ns-shell .world-nav {
-  background: #fff;
+  background: #fbfbfb;
 }
 .ns-shell .world-nav__brand > span {
   color: #937eaf;
@@ -166,7 +166,7 @@
   border: 1px solid var(--ns-line);
   border-radius: 7px;
   padding: 7px 10px;
-  background: #fff;
+  background: #fbfbfb;
   gap: 7px;
 }
 .ns-search > span {
@@ -474,7 +474,7 @@
     0 1px 3px #3d30550c;
 }
 .ns-paper {
-  background: #fff;
+  background: #fbfbfb;
   border: 1px solid #e7e3ec;
   border-top: 7px solid #d8cdec;
   border-radius: 4px;
@@ -496,19 +496,19 @@
   background: #fff0b7;
 }
 .ns-paper.ns-tone-0 {
-  background: #fff;
+  background: #fbfbfb;
   border-top-color: #d4c5ed;
 }
 .ns-paper.ns-tone-1 {
-  background: #fff;
+  background: #fbfbfb;
   border-top-color: #c9e3ef;
 }
 .ns-paper.ns-tone-2 {
-  background: #fff;
+  background: #fbfbfb;
   border-top-color: #f7c7d3;
 }
 .ns-paper.ns-tone-3 {
-  background: #fff;
+  background: #fbfbfb;
   border-top-color: #ffe797;
 }
 .ns-paper__top {
@@ -810,7 +810,7 @@
   display: block;
   width: 70%;
   height: 2px;
-  background: #ffffffc9;
+  background: #fbfbfbc9;
   margin-top: 6px;
 }
 .ns-thumbnails i:last-child {
@@ -838,7 +838,7 @@
   border: 1px solid #ded6e8;
   border-radius: 6px;
   padding: 10px 14px;
-  background: #fff;
+  background: #fbfbfb;
   font-size: 11px !important;
   text-decoration: none;
 }
@@ -853,7 +853,7 @@
 .ns-button--dark {
   background: #5e4d77 !important;
   border-color: #5e4d77 !important;
-  color: #fff !important;
+  color: #fbfbfb !important;
 }
 .ns-button--quiet {
   border-color: transparent;
@@ -894,7 +894,7 @@
   border-radius: 50%;
   background: #ffdae1;
   margin-left: -5px;
-  border: 1px solid #fff;
+  border: 1px solid #fbfbfb;
 }
 .ns-colour-dots i:nth-child(2) {
   background: #d4c6ed;
@@ -1013,7 +1013,7 @@
   padding: 5px 8px;
   border: 1px solid #eee7f5;
   border-radius: 3px;
-  background: white;
+  background: #fbfbfb;
   color: #a28eaf;
 }
 .ns-format {
@@ -1037,7 +1037,7 @@
   padding: 13px 10px;
   display: grid;
   gap: 8px;
-  background: white;
+  background: #fbfbfb;
 }
 .ns-format input {
   position: absolute;
@@ -1228,7 +1228,7 @@
 }
 .ns-present footer > button {
   border: 1px solid #d9cde6;
-  background: white;
+  background: #fbfbfb;
   padding: 10px 15px;
   border-radius: 5px;
   font: inherit;
@@ -1293,7 +1293,7 @@
 .ns-generating {
   position: absolute;
   inset: 0;
-  background: #ffffffed;
+  background: #fbfbfbed;
   backdrop-filter: blur(5px);
   display: flex;
   flex-direction: column;

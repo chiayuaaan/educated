@@ -43,7 +43,7 @@
   margin-left: 4px;
   border: 1px solid #a5a5a5;
   border-radius: 100px;
-  background: #ffffff60;
+  background: #fbfbfb60;
   font-size: 12px;
   backdrop-filter: blur(12px);
 }
@@ -53,20 +53,20 @@
 .world-nav .world-nav__notes:hover,
 .world-nav .world-nav__notes[aria-current="page"] {
   background: var(--editorial-ink);
-  color: #fff;
+  color: #fbfbfb;
   border-color: var(--editorial-ink);
 }
 .world-nav--light .world-nav__links a,
 .world-nav--light .world-nav__brand {
-  color: #fff;
+  color: #fbfbfb;
 }
 .world-nav--light .world-nav__brand span {
   color: #dcdcdc;
 }
 .world-nav--light .world-nav__links .world-nav__notes {
   background: #23232340;
-  border-color: #ffffff66;
-  color: #fff;
+  border-color: #fbfbfb66;
+  color: #fbfbfb;
 }
 
 /* The menu remains a native scrollable modal; the gallery behind it stays paused. */
@@ -231,7 +231,7 @@
 }
 .people-world .people-hotspot::after {
   border: 1px solid #8c8c8c;
-  background: #fff;
+  background: #fbfbfb;
 }
 .people-world .people-world__rail {
   padding: 12px 20px;

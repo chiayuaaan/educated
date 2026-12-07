@@ -64,7 +64,7 @@ a {
   left: 10px;
   padding: 10px 16px;
   background: var(--ink);
-  color: white;
+  color: #fbfbfb;
   transform: translateY(-150%);
 }
 .skip-link:focus {
@@ -2042,7 +2042,7 @@ a {
   font: 900 clamp(1.08rem, 2vw, 1.4rem)/1 var(--display);
   letter-spacing: -0.07em;
   text-decoration: none;
-  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.65);
+  text-shadow: 0 1px 12px rgba(251, 251, 251, 0.65);
 }
 .world-nav__brand span {
   color: #cf4e2a;
@@ -2063,7 +2063,7 @@ a {
   letter-spacing: 0.12em;
   text-decoration: none;
   text-transform: uppercase;
-  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 14px rgba(251, 251, 251, 0.85);
 }
 .world-nav__links a {
   position: relative;
@@ -2277,7 +2277,7 @@ a {
   border: 1px solid rgba(255, 248, 236, 0.72);
   border-radius: 99px;
   color: #fff8ec;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(251, 251, 251, 0.08);
   backdrop-filter: blur(10px);
   font-size: 0.78rem;
   font-weight: 850;
@@ -2373,7 +2373,7 @@ a {
     ),
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.035) 0 2px,
+      rgba(251, 251, 251, 0.035) 0 2px,
       transparent 2px 13vw
     );
 }
@@ -3418,7 +3418,7 @@ a {
 .chat-panel input {
   min-width: 0;
   border: 2px solid var(--ink);
-  background: white;
+  background: #fbfbfb;
   padding: 13px 15px;
   font: 0.9rem var(--body);
 }
@@ -3554,26 +3554,26 @@ a {
 
 /* Landing v2: white-space, zine-like illustration and one continuous camera walk. */
 .intro-experience {
-  background: #fff;
+  background: #fbfbfb;
 }
 .intro-journey {
   height: 1400svh;
-  background: #fff;
+  background: #fbfbfb;
 }
 .intro-stage {
   min-height: 560px;
   height: 100svh;
-  background: #fff;
+  background: #fbfbfb;
 }
 .world-nav::before {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.94),
-    rgba(255, 255, 255, 0)
+    rgba(251, 251, 251, 0.94),
+    rgba(251, 251, 251, 0)
   );
 }
 .world-nav__notes {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(251, 251, 251, 0.72);
 }
 .intro-road-lines {
   position: absolute;
@@ -3682,11 +3682,11 @@ a {
 .intro-arrival a {
   color: #292724;
   border-color: #292724;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(251, 251, 251, 0.88);
   backdrop-filter: none;
 }
 .intro-arrival a:hover {
-  color: #fff;
+  color: #fbfbfb;
   background: #292724;
 }
 .intro-progress {
@@ -3784,7 +3784,7 @@ a {
   overflow: hidden;
   isolation: isolate;
   color: #292a28;
-  background: #fff;
+  background: #fbfbfb;
 }
 .conversation-room button {
   -webkit-tap-highlight-color: transparent;
@@ -4042,7 +4042,7 @@ a {
   padding: 15px 18px;
   border: 1px solid #d6d7cf;
   border-radius: 30px 30px 30px 4px;
-  background: #ffffffd9;
+  background: #fbfbfbd9;
 }
 .conversation-thinking i {
   width: 4px;
@@ -4174,7 +4174,7 @@ a {
   border: 1px solid #e0e1d9;
   border-radius: 7px;
   padding: 9px 12px;
-  background: #fffffff2;
+  background: #fbfbfbf2;
   font-size: 0.66rem;
   transition:
     border-color 0.2s,
@@ -4194,7 +4194,7 @@ a {
   padding: 14px 15px 14px 23px;
   border: 1px solid #c4c8bc;
   border-radius: 13px;
-  background: #ffffffb3;
+  background: #fbfbfbb3;
   backdrop-filter: blur(14px);
   box-shadow: 0 5px 23px #343b1e04;
 }
@@ -4235,7 +4235,7 @@ a {
   border: 0;
   border-radius: 9px;
   background: #2f4330;
-  color: white;
+  color: #fbfbfb;
   font-size: 1.4rem;
   transition:
     background 0.2s,
@@ -4659,13 +4659,13 @@ a {
 .people-world {
   min-height: 100vh;
   color: #292724;
-  background: #fff;
+  background: #fbfbfb;
 }
 .people-world .world-nav::before {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.96),
-    rgba(255, 255, 255, 0)
+    rgba(251, 251, 251, 0.96),
+    rgba(251, 251, 251, 0)
   );
 }
 .people-room {
@@ -4673,7 +4673,7 @@ a {
   --room-floor: #d79872;
   --room-accent: #d9562e;
   color: #292724;
-  background: #fff;
+  background: #fbfbfb;
 }
 .people-room--blue {
   --room-wall: #c5dfeb;
@@ -4865,7 +4865,7 @@ a {
   border: 2px solid #292724;
   border-radius: 0;
   color: #292724;
-  background: #fff;
+  background: #fbfbfb;
   box-shadow: 5px 5px 0 #292724;
   backdrop-filter: none;
   transform: rotate(-1.2deg);
@@ -4890,7 +4890,7 @@ a {
   border: 2px solid #292724;
   border-radius: 0;
   color: #292724;
-  background: #fff;
+  background: #fbfbfb;
   box-shadow: 4px 4px 0 #292724;
   font-size: 0.7rem;
   letter-spacing: 0.04em;
@@ -4913,7 +4913,7 @@ a {
   width: 10px;
   height: 10px;
   border: 2px solid #292724;
-  background: #fff;
+  background: #fbfbfb;
   box-shadow: none;
 }
 .people-hotspot:nth-child(2)::after {
@@ -4927,7 +4927,7 @@ a {
   border: 2px solid #292724;
   border-radius: 0;
   color: #292724;
-  background: #fff;
+  background: #fbfbfb;
   box-shadow: 5px 5px 0 #292724;
   backdrop-filter: none;
   transform: translateX(-50%) rotate(0.4deg);

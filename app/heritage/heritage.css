@@ -200,7 +200,7 @@
 }
 .heritage-hotspot.is-active {
   background: #755d8e;
-  color: white;
+  color: #fbfbfb;
   box-shadow: 0 0 0 5px #d9c9e455;
 }
 .heritage-hotspot:not([data-visible]) {
@@ -742,7 +742,7 @@
   padding: 12px;
   margin: 8px 0 14px;
   color: #292728;
-  background: white;
+  background: #fbfbfb;
   font: inherit;
 }
 .heritage-page :is(button, a, input):focus-visible,
