@@ -9,6 +9,7 @@ vi.mock("openai", () => {
   }
   class OpenAI {
     static APIError = APIError;
+    static APIConnectionTimeoutError = class extends Error {};
     responses = { create: createResponse };
   }
   return { default: OpenAI };
@@ -198,5 +199,35 @@ describe("artwork guide", () => {
     expect(options.instructions).toContain("Auguste Rodin");
     expect(options.instructions).not.toContain("Donald Trump");
     expect(options.store).toBe(false);
+  });
+});
+
+describe("conversation diagnostics", () => {
+  it.each([
+    [
+      {
+        status: "incomplete",
+        incomplete_details: { reason: "max_output_tokens" },
+      },
+      "length limit",
+    ],
+    [{ status: "completed", output_text: "bad JSON" }, "unreadable"],
+    [{ status: "completed", output_text: "{}" }, "expected format"],
+    [
+      {
+        status: "completed",
+        output: [{ type: "message", content: [{ type: "refusal" }] }],
+      },
+      "declined",
+    ],
+  ] as const)("distinguishes %s failures", async (response, expected) => {
+    vi.stubEnv("OPENAI_API_KEY", "test-placeholder");
+    vi.stubEnv("OPENAI_MODEL", " gpt-5.4-mini\n");
+    createResponse.mockResolvedValue(response);
+    const result = await POST(
+      request({ personSlug: "donald-trump", message: "Hello" }),
+    );
+    expect((await result.json()).error).toContain(expected);
+    expect(createResponse.mock.calls[0][0].model).toBe("gpt-5.4-mini");
   });
 });

@@ -95,15 +95,21 @@ export async function POST(request: NextRequest) {
     "artworkSlug" in data
       ? getArtworkGuide(data.artworkSlug)
       : getPersona(data.personSlug);
+  const model = process.env.OPENAI_MODEL?.trim() || "gpt-5.4-mini";
+  // Only log fixed categories and numeric statuses. SDK messages may contain private data.
+  function failure(reason: string, error: string, status?: number) {
+    console.warn("Conversation failed", { reason, status });
+    return json({ error }, 502);
+  }
   try {
     const client = new OpenAI({ apiKey, timeout: 40_000, maxRetries: 0 });
     const response = await client.responses.create(
       {
-        model: process.env.OPENAI_MODEL || "gpt-5-mini",
+        model,
         instructions: `${persona.instructions}\n${evidenceInstructions}`,
         input: [...history, { role: "user" as const, content: message }],
         store: false,
-        max_output_tokens: 1_800,
+        max_output_tokens: 3_000,
         text: {
           format: {
             type: "json_schema",
@@ -142,9 +148,44 @@ export async function POST(request: NextRequest) {
       },
       { signal: request.signal },
     );
+    if (response.incomplete_details?.reason === "max_output_tokens")
+      return failure(
+        "output_limit",
+        "The reply reached its length limit. Try asking about one point at a time.",
+      );
+    if (
+      response.incomplete_details?.reason === "content_filter" ||
+      response.output?.some(
+        (item) =>
+          item.type === "message" &&
+          item.content.some((part) => part.type === "refusal"),
+      )
+    )
+      return failure(
+        "declined",
+        "The model declined this question. Try asking it another way.",
+      );
     if (response.status !== "completed" || !response.output_text)
-      throw new Error("Incomplete response");
-    const result = personaReplySchema.parse(JSON.parse(response.output_text));
+      return failure(
+        "incomplete",
+        "OpenAI returned no complete answer. Please try again.",
+      );
+    let output: unknown;
+    try {
+      output = JSON.parse(response.output_text);
+    } catch {
+      return failure(
+        "invalid_json",
+        "The reply was unreadable. Please try again.",
+      );
+    }
+    const checked = personaReplySchema.safeParse(output);
+    if (!checked.success)
+      return failure(
+        "invalid_format",
+        "The reply did not match the expected format. Please try again.",
+      );
+    const result = checked.data;
     const allowedIds = new Set(persona.sources.map((source) => source.id));
     const sourceIds = result.sourceIds.filter((id) => allowedIds.has(id));
     return json({
@@ -158,36 +199,47 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     // Do not log credentials, message text, prompts or SDK error objects.
     const status = error instanceof OpenAI.APIError ? error.status : undefined;
-    if (status === 401 || status === 403)
-      return json(
-        {
-          error:
-            "The OpenAI key could not access the conversation. Check the server's API key and project permissions.",
-        },
-        502,
+    if (status === 401)
+      return failure(
+        "authentication",
+        "OpenAI could not authenticate the server. Check OPENAI_API_KEY in the active environment.",
+        status,
+      );
+    if (status === 403)
+      return failure(
+        "access",
+        "OpenAI denied access. Check project and API key permissions.",
+        status,
+      );
+    if (status === 400 || status === 422)
+      return failure(
+        "request_rejected",
+        "OpenAI rejected the request. Check the model and response settings.",
+        status,
       );
     if (status === 429)
       return json(
         {
           error:
-            "OpenAI is rate limited or the API project has no available quota. Check the API project's billing and limits, then try again.",
+            "OpenAI is rate limited or the API project has no available quota. Check billing and limits, then try again.",
         },
         503,
       );
     if (status === 404)
-      return json(
-        {
-          error:
-            "The configured OpenAI model is unavailable. Check OPENAI_MODEL in .env.local.",
-        },
-        502,
+      return failure(
+        "model_unavailable",
+        "The configured OpenAI model is unavailable. Check OPENAI_MODEL in the active environment.",
+        status,
       );
-    return json(
-      {
-        error:
-          "The live conversation couldn't finish. Please try again. Your question has been kept.",
-      },
-      502,
+    if (error instanceof OpenAI.APIConnectionTimeoutError)
+      return failure(
+        "timeout",
+        "OpenAI took too long to reply. Please try again.",
+      );
+    return failure(
+      "upstream",
+      "The conversation service is unavailable. Please try again shortly.",
+      status,
     );
   }
 }
