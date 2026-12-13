@@ -11,7 +11,8 @@ import {
   assistantInstructions,
   retrieveAssistantRecords,
 } from "@/lib/assistant-guide";
-import { getAssistantEntry } from "@/content/assistant";
+import { z } from "zod";
+import { assistantEntries } from "@/content/assistant";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 const attempts = new Map<string, { count: number; until: number }>();
@@ -80,37 +81,103 @@ export async function POST(request: NextRequest) {
       mode: "demo",
     });
   }
+  const model = process.env.OPENAI_MODEL?.trim() || "gpt-5.4-mini";
+  function failure(reason: string, error: string, status?: number) {
+    // Do not log prompts, responses, credentials or raw provider errors.
+    console.warn("Learning assistant failed", { reason, status });
+    return json({ error }, status === 429 ? 503 : 502);
+  }
   try {
+    const destinations = assistantEntries
+      .filter(
+        (entry) =>
+          entry.category === "Learning space" ||
+          selected.some((record) => record.topic.id === entry.id),
+      )
+      .map((entry) => entry.id);
+    const sourceIds = [...new Set(allSources.map((source) => source.id))];
+    // Limit generation to the same IDs that the server accepts for this question.
+    const format = assistantAnswerSchema.extend({
+      suggestions: z
+        .array(
+          assistantAnswerSchema.shape.suggestions.element.extend({
+            id: z.enum(destinations),
+          }),
+        )
+        .max(3),
+      sourceIds: sourceIds.length
+        ? z.array(z.enum(sourceIds)).max(8)
+        : z.array(z.string()).max(0),
+    });
     const client = new OpenAI({ apiKey, timeout: 40_000, maxRetries: 0 });
     const response = await client.responses.create(
       {
-        model: process.env.OPENAI_MODEL || "gpt-5-mini",
+        model,
+        ...(model === "gpt-6.1-terra"
+          ? { reasoning: { effort: "low" as const } }
+          : {}),
         store: false,
         max_output_tokens: 2500,
         instructions: assistantInstructions(selected),
         input: [...history, { role: "user" as const, content: message }],
         text: {
-          format: zodTextFormat(assistantAnswerSchema, "learning_assistant"),
+          format: zodTextFormat(format, "learning_assistant"),
         },
       },
       { signal: request.signal },
     );
-    if (response.status !== "completed" || !response.output_text)
-      throw Error("Incomplete answer");
-    const answer = assistantAnswerSchema.parse(
-      JSON.parse(response.output_text),
-    );
-    const allowed = new Set(selected.map((record) => record.topic.id));
+    if (response.incomplete_details?.reason === "max_output_tokens")
+      return failure(
+        "output_limit",
+        "The answer reached its length limit. Try asking about one point at a time.",
+      );
     if (
-      (answer.scope === "collection" && !answer.sourceIds.length) ||
-      answer.sourceIds.some((id) => !allSources.some((s) => s.id === id)) ||
-      answer.suggestions.some(
-        (s) =>
-          !getAssistantEntry(s.id) ||
-          (!s.id.startsWith("space:") && !allowed.has(s.id)),
+      response.incomplete_details?.reason === "content_filter" ||
+      response.output?.some(
+        (item) =>
+          item.type === "message" &&
+          item.content.some((part) => part.type === "refusal"),
       )
     )
-      throw Error("Unsupported source or destination");
+      return failure(
+        "declined",
+        "The assistant declined this question. Try asking it another way.",
+      );
+    if (response.status !== "completed" || !response.output_text)
+      return failure(
+        "incomplete",
+        "OpenAI returned an incomplete answer. Please try again.",
+      );
+    let output: unknown;
+    try {
+      output = JSON.parse(response.output_text);
+    } catch {
+      return failure(
+        "invalid_json",
+        "The assistant returned an unreadable reply. Please try again.",
+      );
+    }
+    const checked = format.safeParse(output);
+    if (!checked.success) {
+      const invalidReference = checked.error.issues.some((issue) =>
+        ["sourceIds", "suggestions"].includes(String(issue.path[0])),
+      );
+      return invalidReference
+        ? failure(
+            "reference",
+            "The assistant could not verify a source or suggested page. Try naming a specific topic.",
+          )
+        : failure(
+            "format",
+            "The reply did not match the expected format. Please try again.",
+          );
+    }
+    const answer = checked.data;
+    if (answer.scope === "collection" && !answer.sourceIds.length)
+      return failure(
+        "missing_source",
+        "The answer lacked supporting sources. Please try a more specific question.",
+      );
     return json({
       answer,
       sources: allSources
@@ -121,14 +188,45 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     // Never expose secrets, transcripts, instructions or raw upstream errors.
     const status = error instanceof OpenAI.APIError ? error.status : undefined;
-    return json(
-      {
-        error:
-          status === 429
-            ? "The AI service is busy or has no available quota. Your question is kept; please try again later."
-            : "The assistant couldn’t finish. Your question is kept. Try again, or check the server’s OpenAI setup.",
-      },
-      status === 429 ? 503 : 502,
+    if (status === 401)
+      return failure(
+        "authentication",
+        "OpenAI could not authenticate the server. Check the production API key.",
+        status,
+      );
+    if (status === 403)
+      return failure(
+        "access",
+        "OpenAI denied access. Check the project and key permissions.",
+        status,
+      );
+    if (status === 404)
+      return failure(
+        "model",
+        "The configured assistant model is unavailable. Check OPENAI_MODEL.",
+        status,
+      );
+    if (status === 400 || status === 422)
+      return failure(
+        "request",
+        "OpenAI rejected the assistant request. Check the model and response settings.",
+        status,
+      );
+    if (status === 429)
+      return failure(
+        "quota",
+        "The assistant reached a usage limit. Check API quota or try again later.",
+        status,
+      );
+    if (error instanceof OpenAI.APIConnectionTimeoutError)
+      return failure(
+        "timeout",
+        "The assistant took too long to reply. Please try again.",
+      );
+    return failure(
+      "upstream",
+      "The assistant service is unavailable. Please try again shortly.",
+      status,
     );
   }
 }
