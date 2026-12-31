@@ -7,6 +7,8 @@ const { responses, moderations } = vi.hoisted(() => ({
 }));
 vi.mock("openai", () => ({
   default: class {
+    static APIError = class extends Error {};
+    static APIConnectionTimeoutError = class extends Error {};
     responses = { create: responses };
     moderations = { create: moderations };
   },
@@ -118,6 +120,7 @@ describe("roundtable endpoint", () => {
   });
   it("uses bounded trusted records, strict output, moderation on both sides and selected sources", async () => {
     vi.stubEnv("OPENAI_API_KEY", "test-placeholder");
+    vi.stubEnv("OPENAI_MODEL", " gpt-6.1-terra\n");
     responses.mockImplementation(async (options) => {
       if (options.text.format.name === "roundtable_scope")
         return {
@@ -146,6 +149,8 @@ describe("roundtable endpoint", () => {
     expect(moderations).toHaveBeenCalledTimes(2);
     expect(responses).toHaveBeenCalledTimes(2);
     for (const [options] of responses.mock.calls) {
+      expect(options.model).toBe("gpt-6.1-terra");
+      expect(options.reasoning.effort).toBe("low");
       expect(options.store).toBe(false);
       expect(options.text.format.strict).toBe(true);
     }
@@ -185,5 +190,56 @@ describe("roundtable endpoint", () => {
     for (let i = 0; i < 12; i++)
       await POST(request({ ...config, action: "prepare" }, undefined, id));
     expect((await POST(request(config, undefined, id))).status).toBe(429);
+  });
+});
+
+describe("discussion failure isolation", () => {
+  it("defaults to the working chat model and identifies a rejected reply", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "fixture");
+    vi.stubEnv("OPENAI_MODEL", " ");
+    const { default: OpenAI } = await import("openai");
+    responses.mockRejectedValueOnce(
+      Object.assign(Object.create(OpenAI.APIError.prototype), {
+        status: 404,
+        message: "private",
+      }),
+    );
+    const result = await POST(request(config));
+    expect(responses.mock.calls[0][0].model).toBe("gpt-5.4-mini");
+    const data = await result.json();
+    expect(data.error).toContain("Speaker reply");
+    expect(data.error).not.toContain("private");
+    expect(data.reply).toBeUndefined();
+  });
+  it("stops when the topic check cannot complete", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "fixture");
+    responses.mockResolvedValueOnce({
+      status: "incomplete",
+      incomplete_details: { reason: "max_output_tokens" },
+    });
+    const result = await POST(
+      request({ ...config, message: "How can observation help?" }),
+    );
+    expect((await result.json()).error).toContain("Topic check");
+    expect(responses).toHaveBeenCalledTimes(1);
+  });
+  it("withholds the generated answer when output moderation fails", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "fixture");
+    responses.mockResolvedValueOnce({
+      status: "completed",
+      output_text: JSON.stringify({
+        allowed: true,
+        reply: "Unverified reply",
+        emotion: "neutral",
+        sourceIds: [],
+      }),
+    });
+    moderations
+      .mockResolvedValueOnce({ results: [{ flagged: false }] })
+      .mockResolvedValueOnce({ results: [{}] });
+    const result = await POST(request(config));
+    const data = await result.json();
+    expect(data.error).toContain("Reply safety check");
+    expect(data.reply).toBeUndefined();
   });
 });
